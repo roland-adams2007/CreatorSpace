@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Workspace | Website Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      * {
+        font-family: "DM Sans", sans-serif;
+      }
+
+      .sidebar-link {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .sidebar-link:hover {
+        background: rgba(99, 102, 241, 0.06);
+      }
+
+      .sidebar-link.active {
+        background: rgba(99, 102, 241, 0.1);
+        color: #6366f1;
+      }
+
+      .theme-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+      }
+
+      .theme-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+      }
+
+      .theme-card.active-theme {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+      }
+
+      .dropdown-menu {
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .dropdown-menu.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+      }
+
+      .website-item {
+        transition: all 0.15s;
+      }
+
+      .website-item:hover {
+        background: #f9fafb;
+      }
+
+      .website-item.active {
+        background: rgba(99, 102, 241, 0.05);
+        border-left: 3px solid #6366f1;
+      }
+
+      .dropdown-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #c7d2fe #f5f5f5;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-track {
+        background: #f5f5f5;
+        border-radius: 3px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-thumb {
+        background-color: #c7d2fe;
+        border-radius: 3px;
+      }
+
+      .theme-preview {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 0.5rem 0.5rem 0 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .theme-preview::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 10px,
+          rgba(255, 255, 255, 0.05) 10px,
+          rgba(255, 255, 255, 0.05) 20px
+        );
+      }
+
+      .filter-btn {
+        transition: all 0.2s;
+      }
+
+      .filter-btn.active {
+        background: #6366f1;
+        color: white;
+      }
+
+      .filter-btn:not(.active):hover {
+        background: #f3f4f6;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-900">
+    <div
+      id="overlay"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+    ></div>
+
+    <aside
+      id="sidebar"
+      class="sidebar fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transition-transform duration-300 lg:translate-x-0"
+    >
+      <div class="flex flex-col h-full">
+        <div class="px-5 py-5 border-b border-gray-100">
+          <div class="flex items-center space-x-2.5">
+            <div
+              class="w-9 h-9 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center"
+            >
+              <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-base font-semibold text-gray-900">
+                CreatorSpace
+              </h1>
+              <p class="text-xs text-gray-500">Workspace</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 overflow-y-auto">
+          <div class="space-y-0.5">
+            <a
+              href="dashboard.html"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </a>
+            <a
+              href="#website-builder"
+              class="sidebar-link active flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium"
+            >
+              <i data-lucide="edit-3" class="w-4 h-4"></i>
+              <span>Website Builder</span>
+            </a>
+            <a
+              href="#files"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>File Manager</span>
+            </a>
+            <a
+              href="#messages"
+              class="sidebar-link flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <div class="flex items-center space-x-2.5">
+                <i data-lucide="inbox" class="w-4 h-4"></i>
+                <span>Messages</span>
+              </div>
+              <span
+                class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-semibold rounded"
+                >8</span
+              >
+            </a>
+            <a
+              href="#automations"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Automations</span>
+            </a>
+            <a
+              href="#analytics"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span>Analytics</span>
+            </a>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-gray-100">
+            <p
+              class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2"
+            >
+              Settings
+            </p>
+            <div class="space-y-0.5">
+              <a
+                href="#team"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Team</span>
+              </a>
+              <a
+                href="#billing"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>Billing</span>
+              </a>
+              <a
+                href="#settings"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+
+          <div
+            class="mt-4 mx-3 p-3.5 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg border border-indigo-100"
+          >
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-sm font-medium text-gray-700">Storage</p>
+              <i
+                data-lucide="hard-drive"
+                class="w-3.5 h-3.5 text-indigo-600"
+              ></i>
+            </div>
+            <div class="mb-2">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="text-xs text-gray-600">2.8 GB of 5 GB</span>
+                <span class="text-xs font-semibold text-indigo-600">56%</span>
+              </div>
+              <div class="w-full bg-white rounded-full h-1.5 overflow-hidden">
+                <div
+                  class="bg-gradient-to-r from-indigo-600 to-purple-600 h-1.5 rounded-full"
+                  style="width: 56%"
+                ></div>
+              </div>
+            </div>
+            <button
+              class="w-full mt-2.5 px-3 py-1.5 bg-white hover:bg-gray-50 text-indigo-700 text-xs font-medium rounded-md transition-colors border border-indigo-200"
+            >
+              Upgrade Storage
+            </button>
+          </div>
+        </nav>
+
+        <div class="px-3 py-3 border-t border-gray-100">
+          <div
+            class="flex items-center justify-between p-2.5 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            <div class="flex items-center space-x-2.5 flex-1 min-w-0">
+              <div
+                class="w-8 h-8 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <span class="text-white font-medium text-xs">JD</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 truncate">
+                  John Doe
+                </p>
+                <p class="text-xs text-gray-500 truncate">Free Plan</p>
+              </div>
+            </div>
+            <button
+              onclick="logout()"
+              class="p-1.5 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
+              title="Logout"
+            >
+              <i data-lucide="log-out" class="w-4 h-4 text-gray-500"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="lg:ml-64 min-h-screen flex flex-col">
+      <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <button
+                id="mobileMenuBtn"
+                class="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <i data-lucide="menu" class="w-5 h-5 text-gray-700"></i>
+              </button>
+
+              <div class="relative">
+                <button
+                  id="websiteDropdownBtn"
+                  class="flex items-center space-x-2 px-3 py-2 hover:bg-gray-50 rounded-lg transition-colors border border-gray-200"
+                >
+                  <i data-lucide="globe" class="w-4 h-4 text-gray-600"></i>
+                  <span
+                    id="activeWebsiteName"
+                    class="text-sm font-medium text-gray-900 hidden sm:block"
+                    >Portfolio Studio</span
+                  >
+                  <i
+                    data-lucide="chevron-down"
+                    class="w-4 h-4 text-gray-400"
+                  ></i>
+                </button>
+
+                <div
+                  id="websiteDropdown"
+                  class="dropdown-menu absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
+                >
+                  <div class="p-3 border-b border-gray-100">
+                    <p
+                      class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                    >
+                      Your Websites
+                    </p>
+                  </div>
+                  <div class="max-h-80 overflow-y-auto p-2 dropdown-scroll">
+                    <button
+                      class="website-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Portfolio Studio"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i data-lucide="layout" class="w-4 h-4 text-white"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Portfolio Studio
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          adamstudio.yourplatform.com
+                        </p>
+                      </div>
+                      <i
+                        data-lucide="check-circle"
+                        class="w-4 h-4 text-indigo-600 flex-shrink-0"
+                      ></i>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Photography Blog"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Photography Blog
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          photos.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Client Showcase"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="briefcase"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Client Showcase
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          clients.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Online Store"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="shopping-cart"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Online Store
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          store.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Personal Blog"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="book-open"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Personal Blog
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          blog.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                  <div class="p-3 border-t border-gray-100">
+                    <button
+                      class="w-full flex items-center justify-center space-x-2 px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium"
+                    >
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span>New Website</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <div
+                class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2"
+              >
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 mr-2"></i>
+                <input
+                  type="text"
+                  placeholder="Search themes..."
+                  class="bg-transparent text-sm focus:outline-none text-gray-700 placeholder-gray-400 w-40"
+                />
+              </div>
+              <button
+                class="p-2 hover:bg-gray-100 rounded-lg transition-colors relative"
+              >
+                <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                <span
+                  class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"
+                ></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 bg-gray-50">
+        <div class="mb-6">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          >
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">
+                Website Builder
+              </h2>
+              <p class="text-sm text-gray-500 mt-0.5">
+                Choose and customize your theme
+              </p>
+            </div>
+            <button
+              onclick="createNewTheme()"
+              class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium w-full sm:w-auto"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Create New Theme</span>
+            </button>
+          </div>
+
+          <div
+            class="mt-4 flex items-center text-sm text-gray-600 bg-white rounded-lg p-3 border border-gray-200 max-w-fit"
+          >
+            <i data-lucide="globe" class="w-4 h-4 text-indigo-600 mr-2"></i>
+            <span>Editing:</span>
+            <span
+              id="builderWebsiteName"
+              class="font-medium text-indigo-700 ml-1"
+              >Portfolio Studio</span
+            >
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex items-center space-x-2 overflow-x-auto pb-2">
+            <button
+              class="filter-btn active px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 whitespace-nowrap"
+              data-filter="all"
+            >
+              All Themes
+            </button>
+            <button
+              class="filter-btn px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 whitespace-nowrap"
+              data-filter="active"
+            >
+              Active
+            </button>
+            <button
+              class="filter-btn px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 whitespace-nowrap"
+              data-filter="draft"
+            >
+              Draft
+            </button>
+            <button
+              class="filter-btn px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 whitespace-nowrap"
+              data-filter="default"
+            >
+              Default
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="themesGrid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <!-- Theme Card 1 - Default & Active -->
+          <div
+            class="theme-card active-theme bg-white rounded-lg shadow-sm border-2 overflow-hidden"
+            data-theme="modern-portfolio"
+            data-status="active"
+            data-default="true"
+          >
+            <div
+              class="theme-preview bg-gradient-to-br from-blue-500 to-cyan-500"
+            >
+              <div class="absolute top-3 right-3 flex gap-2">
+                <span
+                  class="px-2 py-1 bg-white/90 backdrop-blur-sm text-indigo-700 text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="star" class="w-3 h-3 mr-1 fill-current"></i>
+                  Default
+                </span>
+                <span
+                  class="px-2 py-1 bg-emerald-500/90 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i>
+                  Active
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="layout" class="w-16 h-16 text-white/30"></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-base font-semibold text-gray-900">
+                    Modern Portfolio
+                  </h3>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Clean and minimalist design
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between text-xs text-gray-500 mb-4"
+              >
+                <span>Last modified: 2 days ago</span>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  onclick="editTheme('modern-portfolio')"
+                  class="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                >
+                  Edit Theme
+                </button>
+                <button
+                  onclick="previewTheme('modern-portfolio')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="Preview"
+                >
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="themeOptions('modern-portfolio')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="More options"
+                >
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Card 2 - Active -->
+          <div
+            class="theme-card bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden"
+            data-theme="creative-studio"
+            data-status="active"
+            data-default="false"
+          >
+            <div
+              class="theme-preview bg-gradient-to-br from-purple-500 to-pink-500"
+            >
+              <div class="absolute top-3 right-3">
+                <span
+                  class="px-2 py-1 bg-emerald-500/90 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i>
+                  Active
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="palette" class="w-16 h-16 text-white/30"></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-base font-semibold text-gray-900">
+                    Creative Studio
+                  </h3>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Bold and artistic layout
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between text-xs text-gray-500 mb-4"
+              >
+                <span>Last modified: 5 days ago</span>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  onclick="editTheme('creative-studio')"
+                  class="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                >
+                  Edit Theme
+                </button>
+                <button
+                  onclick="previewTheme('creative-studio')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="Preview"
+                >
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="themeOptions('creative-studio')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="More options"
+                >
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Card 3 - Draft -->
+          <div
+            class="theme-card bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden"
+            data-theme="business-pro"
+            data-status="draft"
+            data-default="false"
+          >
+            <div
+              class="theme-preview bg-gradient-to-br from-emerald-500 to-teal-500"
+            >
+              <div class="absolute top-3 right-3">
+                <span
+                  class="px-2 py-1 bg-amber-500/90 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="file-text" class="w-3 h-3 mr-1"></i>
+                  Draft
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-16 h-16 text-white/30"></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-base font-semibold text-gray-900">
+                    Business Pro
+                  </h3>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Professional corporate theme
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between text-xs text-gray-500 mb-4"
+              >
+                <span>Last modified: 1 week ago</span>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  onclick="editTheme('business-pro')"
+                  class="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                >
+                  Edit Theme
+                </button>
+                <button
+                  onclick="previewTheme('business-pro')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="Preview"
+                >
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="themeOptions('business-pro')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="More options"
+                >
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Card 4 - Draft -->
+          <div
+            class="theme-card bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden"
+            data-theme="ecommerce-lite"
+            data-status="draft"
+            data-default="false"
+          >
+            <div
+              class="theme-preview bg-gradient-to-br from-orange-500 to-red-500"
+            >
+              <div class="absolute top-3 right-3">
+                <span
+                  class="px-2 py-1 bg-amber-500/90 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="file-text" class="w-3 h-3 mr-1"></i>
+                  Draft
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <i
+                  data-lucide="shopping-bag"
+                  class="w-16 h-16 text-white/30"
+                ></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-base font-semibold text-gray-900">
+                    E-commerce Lite
+                  </h3>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Simple online store design
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between text-xs text-gray-500 mb-4"
+              >
+                <span>Last modified: 3 days ago</span>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  onclick="editTheme('ecommerce-lite')"
+                  class="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                >
+                  Edit Theme
+                </button>
+                <button
+                  onclick="previewTheme('ecommerce-lite')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="Preview"
+                >
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="themeOptions('ecommerce-lite')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="More options"
+                >
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Card 5 - Active -->
+          <div
+            class="theme-card bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden"
+            data-theme="magazine-blog"
+            data-status="active"
+            data-default="false"
+          >
+            <div
+              class="theme-preview bg-gradient-to-br from-rose-500 to-pink-600"
+            >
+              <div class="absolute top-3 right-3">
+                <span
+                  class="px-2 py-1 bg-emerald-500/90 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i>
+                  Active
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="newspaper" class="w-16 h-16 text-white/30"></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-base font-semibold text-gray-900">
+                    Magazine Blog
+                  </h3>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Editorial style layout
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between text-xs text-gray-500 mb-4"
+              >
+                <span>Last modified: 1 day ago</span>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  onclick="editTheme('magazine-blog')"
+                  class="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                >
+                  Edit Theme
+                </button>
+                <button
+                  onclick="previewTheme('magazine-blog')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="Preview"
+                >
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="themeOptions('magazine-blog')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="More options"
+                >
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Card 6 - Draft -->
+          <div
+            class="theme-card bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden"
+            data-theme="landing-page"
+            data-status="draft"
+            data-default="false"
+          >
+            <div
+              class="theme-preview bg-gradient-to-br from-indigo-600 to-purple-700"
+            >
+              <div class="absolute top-3 right-3">
+                <span
+                  class="px-2 py-1 bg-amber-500/90 backdrop-blur-sm text-white text-xs font-semibold rounded-full flex items-center"
+                >
+                  <i data-lucide="file-text" class="w-3 h-3 mr-1"></i>
+                  Draft
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="zap" class="w-16 h-16 text-white/30"></i>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="text-base font-semibold text-gray-900">
+                    Landing Page
+                  </h3>
+                  <p class="text-sm text-gray-500 mt-1">
+                    High-conversion design
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between text-xs text-gray-500 mb-4"
+              >
+                <span>Last modified: 4 days ago</span>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  onclick="editTheme('landing-page')"
+                  class="flex-1 px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+                >
+                  Edit Theme
+                </button>
+                <button
+                  onclick="previewTheme('landing-page')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="Preview"
+                >
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="themeOptions('landing-page')"
+                  class="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  title="More options"
+                >
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="emptyState" class="hidden text-center py-16">
+          <div
+            class="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4"
+          >
+            <i data-lucide="inbox" class="w-8 h-8 text-gray-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">
+            No themes found
+          </h3>
+          <p class="text-sm text-gray-500 mb-6">
+            Try adjusting your filters or create a new theme
+          </p>
+          <button
+            onclick="createNewTheme()"
+            class="inline-flex items-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Create New Theme</span>
+          </button>
+        </div>
+      </main>
+
+      <footer
+        class="bg-white border-t border-gray-100 px-4 sm:px-6 lg:px-8 py-4"
+      >
+        <div
+          class="flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <p class="text-sm text-gray-500">
+            © 2024 CreatorSpace. All rights reserved.
+          </p>
+          <div class="flex items-center space-x-5">
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Help</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Docs</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >API</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Status</a
+            >
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+
+      function toggleSidebar() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("hidden");
+      }
+
+      mobileMenuBtn.addEventListener("click", toggleSidebar);
+      overlay.addEventListener("click", toggleSidebar);
+
+      const websiteDropdownBtn = document.getElementById("websiteDropdownBtn");
+      const websiteDropdown = document.getElementById("websiteDropdown");
+      let isDropdownOpen = false;
+
+      websiteDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isDropdownOpen = !isDropdownOpen;
+        websiteDropdown.classList.toggle("show", isDropdownOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !websiteDropdown.contains(e.target) &&
+          !websiteDropdownBtn.contains(e.target)
+        ) {
+          isDropdownOpen = false;
+          websiteDropdown.classList.remove("show");
+        }
+      });
+
+      let currentWebsite = "Portfolio Studio";
+
+      document.querySelectorAll(".website-item").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          const websiteName = item.getAttribute("data-website");
+          currentWebsite = websiteName;
+
+          document.getElementById("activeWebsiteName").textContent =
+            websiteName;
+          document.getElementById("builderWebsiteName").textContent =
+            websiteName;
+
+          document.querySelectorAll(".website-item").forEach((w) => {
+            w.classList.remove("active");
+            const checkIcon = w.querySelector('i[data-lucide="check-circle"]');
+            if (checkIcon) checkIcon.remove();
+          });
+
+          item.classList.add("active");
+          const checkIcon = document.createElement("i");
+          checkIcon.setAttribute("data-lucide", "check-circle");
+          checkIcon.classList.add(
+            "w-4",
+            "h-4",
+            "text-indigo-600",
+            "flex-shrink-0",
+          );
+          item.appendChild(checkIcon);
+
+          lucide.createIcons();
+
+          isDropdownOpen = false;
+          websiteDropdown.classList.remove("show");
+        });
+      });
+
+      document.querySelectorAll(".sidebar-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          document
+            .querySelectorAll(".sidebar-link")
+            .forEach((l) => l.classList.remove("active"));
+          link.classList.add("active");
+
+          if (window.innerWidth < 1024) {
+            toggleSidebar();
+          }
+        });
+      });
+
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const themeCards = document.querySelectorAll(".theme-card");
+      const themesGrid = document.getElementById("themesGrid");
+      const emptyState = document.getElementById("emptyState");
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          const filter = btn.getAttribute("data-filter");
+          let visibleCount = 0;
+
+          themeCards.forEach((card) => {
+            const status = card.getAttribute("data-status");
+            const isDefault = card.getAttribute("data-default") === "true";
+
+            let show = false;
+            if (filter === "all") {
+              show = true;
+            } else if (filter === "active") {
+              show = status === "active";
+            } else if (filter === "draft") {
+              show = status === "draft";
+            } else if (filter === "default") {
+              show = isDefault;
+            }
+
+            if (show) {
+              card.style.display = "block";
+              visibleCount++;
+            } else {
+              card.style.display = "none";
+            }
+          });
+
+          if (visibleCount === 0) {
+            themesGrid.classList.add("hidden");
+            emptyState.classList.remove("hidden");
+          } else {
+            themesGrid.classList.remove("hidden");
+            emptyState.classList.add("hidden");
+          }
+
+          lucide.createIcons();
+        });
+      });
+
+      themeCards.forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+
+          themeCards.forEach((c) => c.classList.remove("active-theme"));
+          card.classList.add("active-theme");
+        });
+      });
+
+      function editTheme(themeId) {
+        alert(`Opening editor for ${themeId}...`);
+      }
+
+      function previewTheme(themeId) {
+        alert(`Opening preview for ${themeId}...`);
+      }
+
+      function themeOptions(themeId) {
+        alert(`Opening options for ${themeId}...`);
+      }
+
+      function createNewTheme() {
+        alert("Opening theme creation wizard...");
+      }
+
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          alert("Logging out... Redirecting to login page.");
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 1024) {
+          sidebar.classList.remove("open");
+          overlay.classList.add("hidden");
+        }
+      });
+    </script>
+  </body>
+</html>
