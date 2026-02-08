@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Workspace | Messages</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      * {
+        font-family: "DM Sans", sans-serif;
+      }
+
+      .sidebar-link {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .sidebar-link:hover {
+        background: rgba(99, 102, 241, 0.06);
+      }
+
+      .sidebar-link.active {
+        background: rgba(99, 102, 241, 0.1);
+        color: #6366f1;
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+      }
+
+      .dropdown-menu {
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .dropdown-menu.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+      }
+
+      .message-item {
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+      }
+
+      .message-item:hover {
+        background-color: #f9fafb;
+      }
+
+      .message-item.active {
+        background-color: rgba(99, 102, 241, 0.05);
+        border-left-color: #6366f1;
+      }
+
+      .message-item.unread {
+        background-color: rgba(99, 102, 241, 0.02);
+      }
+
+      .dropdown-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #c7d2fe #f5f5f5;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-track {
+        background: #f5f5f5;
+        border-radius: 3px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-thumb {
+        background-color: #c7d2fe;
+        border-radius: 3px;
+      }
+
+      .message-content {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .message-content::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .message-content::-webkit-scrollbar-track {
+        background: #f5f5f5;
+        border-radius: 3px;
+      }
+
+      .message-content::-webkit-scrollbar-thumb {
+        background-color: #c7d2fe;
+        border-radius: 3px;
+      }
+
+      .pagination-btn {
+        transition: all 0.2s ease;
+      }
+
+      .pagination-btn:hover:not(.disabled) {
+        background-color: #f3f4f6;
+      }
+
+      .pagination-btn.active {
+        background-color: #6366f1;
+        color: white;
+      }
+
+      .pagination-btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-900">
+    <div
+      id="overlay"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+    ></div>
+
+    <aside
+      id="sidebar"
+      class="sidebar fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transition-transform duration-300 lg:translate-x-0"
+    >
+      <div class="flex flex-col h-full">
+        <div class="px-5 py-5 border-b border-gray-100">
+          <div class="flex items-center space-x-2.5">
+            <div
+              class="w-9 h-9 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center"
+            >
+              <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-base font-semibold text-gray-900">
+                CreatorSpace
+              </h1>
+              <p class="text-xs text-gray-500">Workspace</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 overflow-y-auto">
+          <div class="space-y-0.5">
+            <a
+              href="dashboard.html"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </a>
+            <a
+              href="#website-builder"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="edit-3" class="w-4 h-4"></i>
+              <span>Website Builder</span>
+            </a>
+            <a
+              href="#files"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>File Manager</span>
+            </a>
+            <a
+              href="#messages"
+              class="sidebar-link active flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium"
+            >
+              <div class="flex items-center space-x-2.5">
+                <i data-lucide="inbox" class="w-4 h-4"></i>
+                <span>Messages</span>
+              </div>
+              <span
+                class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-semibold rounded"
+                id="unreadCount"
+                >8</span
+              >
+            </a>
+            <a
+              href="#automations"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Automations</span>
+            </a>
+            <a
+              href="#analytics"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span>Analytics</span>
+            </a>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-gray-100">
+            <p
+              class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2"
+            >
+              Settings
+            </p>
+            <div class="space-y-0.5">
+              <a
+                href="#team"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Team</span>
+              </a>
+              <a
+                href="#billing"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>Billing</span>
+              </a>
+              <a
+                href="#settings"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+
+          <div
+            class="mt-4 mx-3 p-3.5 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg border border-indigo-100"
+          >
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-sm font-medium text-gray-700">Storage</p>
+              <i
+                data-lucide="hard-drive"
+                class="w-3.5 h-3.5 text-indigo-600"
+              ></i>
+            </div>
+            <div class="mb-2">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="text-xs text-gray-600">2.8 GB of 5 GB</span>
+                <span class="text-xs font-semibold text-indigo-600">56%</span>
+              </div>
+              <div class="w-full bg-white rounded-full h-1.5 overflow-hidden">
+                <div
+                  class="bg-gradient-to-r from-indigo-600 to-purple-600 h-1.5 rounded-full"
+                  style="width: 56%"
+                ></div>
+              </div>
+            </div>
+            <button
+              class="w-full mt-2.5 px-3 py-1.5 bg-white hover:bg-gray-50 text-indigo-700 text-xs font-medium rounded-md transition-colors border border-indigo-200"
+            >
+              Upgrade Storage
+            </button>
+          </div>
+        </nav>
+
+        <div class="px-3 py-3 border-t border-gray-100">
+          <div
+            class="flex items-center justify-between p-2.5 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            <div class="flex items-center space-x-2.5 flex-1 min-w-0">
+              <div
+                class="w-8 h-8 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <span class="text-white font-medium text-xs">JD</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 truncate">
+                  John Doe
+                </p>
+                <p class="text-xs text-gray-500 truncate">Free Plan</p>
+              </div>
+            </div>
+            <button
+              onclick="logout()"
+              class="p-1.5 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
+              title="Logout"
+            >
+              <i data-lucide="log-out" class="w-4 h-4 text-gray-500"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="lg:ml-64 min-h-screen flex flex-col">
+      <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <button
+                id="mobileMenuBtn"
+                class="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <i data-lucide="menu" class="w-5 h-5 text-gray-700"></i>
+              </button>
+
+              <div class="relative">
+                <button
+                  id="websiteDropdownBtn"
+                  class="flex items-center space-x-2 px-3 py-2 hover:bg-gray-50 rounded-lg transition-colors border border-gray-200"
+                >
+                  <i data-lucide="globe" class="w-4 h-4 text-gray-600"></i>
+                  <span
+                    id="activeWebsiteName"
+                    class="text-sm font-medium text-gray-900 hidden sm:block"
+                    >Portfolio Studio</span
+                  >
+                  <i
+                    data-lucide="chevron-down"
+                    class="w-4 h-4 text-gray-400"
+                  ></i>
+                </button>
+
+                <div
+                  id="websiteDropdown"
+                  class="dropdown-menu absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
+                >
+                  <div class="p-3 border-b border-gray-100">
+                    <p
+                      class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                    >
+                      Your Websites
+                    </p>
+                  </div>
+                  <div class="max-h-80 overflow-y-auto p-2 dropdown-scroll">
+                    <button
+                      class="website-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Portfolio Studio"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i data-lucide="layout" class="w-4 h-4 text-white"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Portfolio Studio
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          adamstudio.yourplatform.com
+                        </p>
+                      </div>
+                      <i
+                        data-lucide="check-circle"
+                        class="w-4 h-4 text-indigo-600 flex-shrink-0"
+                      ></i>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Photography Blog"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Photography Blog
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          photos.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Client Showcase"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="briefcase"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Client Showcase
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          clients.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Online Store"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="shopping-cart"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Online Store
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          store.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Personal Blog"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="book-open"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Personal Blog
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          blog.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                  <div class="p-3 border-t border-gray-100">
+                    <button
+                      class="w-full flex items-center justify-center space-x-2 px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium"
+                    >
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span>New Website</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <div
+                class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2"
+              >
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 mr-2"></i>
+                <input
+                  type="text"
+                  placeholder="Search messages..."
+                  class="bg-transparent text-sm focus:outline-none text-gray-700 placeholder-gray-400 w-40"
+                  id="searchMessages"
+                />
+              </div>
+              <button
+                class="p-2 hover:bg-gray-100 rounded-lg transition-colors relative"
+              >
+                <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                <span
+                  class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"
+                ></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 bg-gray-50">
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between">
+          <div>
+            <h2 class="text-xl font-semibold text-gray-900">Messages</h2>
+            <p class="text-sm text-gray-500 mt-0.5">
+              Manage your website contact form messages
+            </p>
+          </div>
+          <div class="mt-2 sm:mt-0 flex space-x-2">
+            <button
+              class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center"
+              id="markAllRead"
+            >
+              <i data-lucide="check-circle" class="w-4 h-4 mr-1.5"></i>
+              Mark all as read
+            </button>
+            <button
+              class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center"
+              id="deleteSelected"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4 mr-1.5"></i>
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Message List -->
+          <div class="lg:col-span-1">
+            <div
+              class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden h-full"
+            >
+              <div class="px-4 py-3 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-medium text-gray-700">
+                    <span id="totalMessages">12</span> messages
+                  </p>
+                  <div class="flex items-center space-x-2">
+                    <select
+                      class="text-xs border border-gray-300 rounded-md px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      id="filterMessages"
+                    >
+                      <option value="all">All Messages</option>
+                      <option value="unread">Unread</option>
+                      <option value="read">Read</option>
+                      <option value="starred">Starred</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="divide-y divide-gray-100 max-h-[500px] overflow-y-auto" id="messagesList">
+                <!-- Messages will be loaded here by JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Message Details -->
+          <div class="lg:col-span-2">
+            <div
+              class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden h-full"
+              id="messageDetail"
+            >
+              <!-- Default state when no message is selected -->
+              <div class="h-full flex flex-col items-center justify-center p-8 text-center" id="noMessageSelected">
+                <div
+                  class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4"
+                >
+                  <i data-lucide="inbox" class="w-8 h-8 text-gray-400"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">
+                  Select a message
+                </h3>
+                <p class="text-gray-500 max-w-md">
+                  Choose a message from the list to view its content. You can reply, mark as read, or delete messages.
+                </p>
+              </div>
+
+              <!-- Message detail view (hidden by default) -->
+              <div class="hidden h-full flex flex-col" id="messageDetailContent">
+                <!-- Message Header -->
+                <div class="px-5 py-4 border-b border-gray-100">
+                  <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                      <div class="flex items-center justify-between mb-1">
+                        <h3
+                          class="text-base font-semibold text-gray-900"
+                          id="messageSubject"
+                        >
+                          Loading...
+                        </h3>
+                        <div class="flex items-center space-x-2">
+                          <button
+                            class="p-1.5 hover:bg-gray-100 rounded-md transition-colors"
+                            id="starMessage"
+                            title="Star message"
+                          >
+                            <i
+                              data-lucide="star"
+                              class="w-4 h-4 text-gray-400"
+                            ></i>
+                          </button>
+                          <button
+                            class="p-1.5 hover:bg-gray-100 rounded-md transition-colors"
+                            id="deleteMessage"
+                            title="Delete message"
+                          >
+                            <i
+                              data-lucide="trash-2"
+                              class="w-4 h-4 text-gray-400"
+                            ></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="flex items-center space-x-3">
+                        <div class="flex items-center">
+                          <div
+                            class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center mr-2"
+                          >
+                            <span
+                              class="text-white font-medium text-xs"
+                              id="senderInitials"
+                              >JD</span
+                            >
+                          </div>
+                          <div>
+                            <p
+                              class="text-sm font-medium text-gray-900"
+                              id="senderName"
+                            >
+                              John Doe
+                            </p>
+                            <p class="text-xs text-gray-500" id="senderEmail">
+                              johndoe@example.com
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          class="text-xs text-gray-500"
+                          id="messageDate"
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Message Content -->
+                <div class="flex-1 p-5 message-content">
+                  <div class="mb-4">
+                    <div
+                      class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mb-3"
+                      id="messageWebsite"
+                    >
+                      Portfolio Studio
+                    </div>
+                  </div>
+                  <div class="text-gray-700" id="messageBody">
+                    <p>Loading message content...</p>
+                  </div>
+                </div>
+
+                <!-- Message Actions -->
+                <div
+                  class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div class="flex items-center space-x-2">
+                    <button
+                      class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center"
+                      id="markAsRead"
+                    >
+                      <i data-lucide="check" class="w-4 h-4 mr-1.5"></i>
+                      Mark as read
+                    </button>
+                    <button
+                      class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center"
+                      id="markAsUnread"
+                    >
+                      <i data-lucide="circle" class="w-4 h-4 mr-1.5"></i>
+                      Mark as unread
+                    </button>
+                  </div>
+                  <a
+                    href="mailto:"
+                    id="replyEmail"
+                    target="_blank"
+                    class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium flex items-center justify-center"
+                  >
+                    <i data-lucide="mail" class="w-4 h-4 mr-1.5"></i>
+                    Reply via Email
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-6">
+          <div
+            class="bg-white rounded-lg shadow-sm border border-gray-200 px-4 py-3"
+          >
+            <div
+              class="flex flex-col sm:flex-row items-center justify-between gap-3"
+            >
+              <p class="text-sm text-gray-600">
+                Showing <span id="startIndex">1</span> to
+                <span id="endIndex">8</span> of
+                <span id="totalItems">12</span> messages
+              </p>
+              <div class="flex items-center space-x-1">
+                <button
+                  class="pagination-btn w-8 h-8 flex items-center justify-center rounded-md disabled"
+                  id="prevPage"
+                  disabled
+                >
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="flex items-center space-x-1" id="paginationNumbers">
+                  <!-- Page numbers will be added by JavaScript -->
+                </div>
+                <button
+                  class="pagination-btn w-8 h-8 flex items-center justify-center rounded-md"
+                  id="nextPage"
+                >
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer
+        class="bg-white border-t border-gray-100 px-4 sm:px-6 lg:px-8 py-4"
+      >
+        <div
+          class="flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <p class="text-sm text-gray-500">
+            © 2024 CreatorSpace. All rights reserved.
+          </p>
+          <div class="flex items-center space-x-5">
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Help</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Docs</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >API</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Status</a
+            >
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      // Mobile sidebar functionality
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+
+      function toggleSidebar() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("hidden");
+      }
+
+      mobileMenuBtn.addEventListener("click", toggleSidebar);
+      overlay.addEventListener("click", toggleSidebar);
+
+      // Website dropdown functionality
+      const websiteDropdownBtn = document.getElementById("websiteDropdownBtn");
+      const websiteDropdown = document.getElementById("websiteDropdown");
+      let isDropdownOpen = false;
+
+      websiteDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isDropdownOpen = !isDropdownOpen;
+        websiteDropdown.classList.toggle("show", isDropdownOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !websiteDropdown.contains(e.target) &&
+          !websiteDropdownBtn.contains(e.target)
+        ) {
+          isDropdownOpen = false;
+          websiteDropdown.classList.remove("show");
+        }
+      });
+
+      // Website selection functionality
+      document.querySelectorAll(".website-item").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          const websiteName = item.getAttribute("data-website");
+
+          document.querySelectorAll(".website-item").forEach((w) => {
+            w.classList.remove("active");
+            const checkIcon = w.querySelector('i[data-lucide="check-circle"]');
+            if (checkIcon) {
+              checkIcon.remove();
+            }
+          });
+
+          item.classList.add("active");
+
+          const checkIcon = document.createElement("i");
+          checkIcon.setAttribute("data-lucide", "check-circle");
+          checkIcon.classList.add(
+            "w-4",
+            "h-4",
+            "text-indigo-600",
+            "flex-shrink-0",
+          );
+          item.appendChild(checkIcon);
+
+          document.getElementById("activeWebsiteName").textContent =
+            websiteName;
+
+          lucide.createIcons();
+
+          isDropdownOpen = false;
+          websiteDropdown.classList.remove("show");
+        });
+      });
+
+      // Sidebar navigation
+      document.querySelectorAll(".sidebar-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          document
+            .querySelectorAll(".sidebar-link")
+            .forEach((l) => l.classList.remove("active"));
+
+          link.classList.add("active");
+
+          if (window.innerWidth < 1024) {
+            toggleSidebar();
+          }
+        });
+      });
+
+      // Logout function
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          alert("Logging out... Redirecting to login page.");
+        }
+      }
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 1024) {
+          sidebar.classList.remove("open");
+          overlay.classList.add("hidden");
+        }
+      });
+
+      // New website button
+      document
+        .querySelector(".dropdown-menu button.bg-gradient-to-r")
+        ?.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          alert("Opening website builder...");
+          window.location.hash = "#website-builder";
+        });
+
+      // Message data
+      const messages = [
+        {
+          id: 1,
+          sender: "Sarah Johnson",
+          email: "sarah.johnson@client.com",
+          subject: "Photography Inquiry",
+          body: "Hi, I saw your portfolio and I'm interested in booking a photoshoot for my business website. Could you let me know about your availability and pricing for a corporate portrait session?",
+          date: "2 hours ago",
+          website: "Portfolio Studio",
+          read: false,
+          starred: false,
+        },
+        {
+          id: 2,
+          sender: "Michael Chen",
+          email: "michael@techstartup.com",
+          subject: "Website Redesign Proposal",
+          body: "We're looking to redesign our company website and your work really impressed us. Would you be available for a consultation next week? Our budget is around $5,000-$7,000 for the initial design phase.",
+          date: "5 hours ago",
+          website: "Client Showcase",
+          read: true,
+          starred: true,
+        },
+        {
+          id: 3,
+          sender: "Emma Wilson",
+          email: "emma.wilson@designstudio.com",
+          subject: "Collaboration Opportunity",
+          body: "I came across your photography blog and love your style. We're working on a design project that requires high-quality nature photography. Would you be interested in collaborating?",
+          date: "1 day ago",
+          website: "Photography Blog",
+          read: false,
+          starred: false,
+        },
+        {
+          id: 4,
+          sender: "David Miller",
+          email: "david@retailcorp.com",
+          subject: "Product Photography Needed",
+          body: "We need professional product photos for our new e-commerce store. Can you provide a quote for 50 products? We need both lifestyle shots and clean white background images.",
+          date: "1 day ago",
+          website: "Online Store",
+          read: true,
+          starred: false,
+        },
+        {
+          id: 5,
+          sender: "Lisa Rodriguez",
+          email: "lisa@marketingagency.com",
+          subject: "Content Partnership",
+          body: "Our marketing agency is looking for content creators to partner with. Your personal blog has excellent content that aligns with our clients' brands. Let's schedule a call to discuss potential partnerships.",
+          date: "2 days ago",
+          website: "Personal Blog",
+          read: true,
+          starred: true,
+        },
+        {
+          id: 6,
+          sender: "Robert Kim",
+          email: "robert.kim@venturecapital.com",
+          subject: "Investment Inquiry",
+          body: "We're interested in investing in content creation platforms and your portfolio caught our attention. Would you be open to discussing your long-term plans and potential investment opportunities?",
+          date: "3 days ago",
+          website: "Portfolio Studio",
+          read: false,
+          starred: false,
+        },
+        {
+          id: 7,
+          sender: "Jennifer Park",
+          email: "jennifer@fashionbrand.com",
+          subject: "Fashion Photography Project",
+          body: "We're launching a new fashion line and need a photographer for our lookbook. Your style would be perfect for our brand aesthetic. What's your typical rate for a full-day shoot?",
+          date: "3 days ago",
+          website: "Photography Blog",
+          read: true,
+          starred: false,
+        },
+        {
+          id: 8,
+          sender: "Thomas Wright",
+          email: "thomas@architecturefirm.com",
+          subject: "Architectural Photography",
+          body: "Our architecture firm needs professional photos of our latest project. The building will be completed in two weeks. Are you available for an architectural photography assignment?",
+          date: "4 days ago",
+          website: "Portfolio Studio",
+          read: true,
+          starred: true,
+        },
+        {
+          id: 9,
+          sender: "Olivia Martinez",
+          email: "olivia@nonprofit.org",
+          subject: "Volunteer Photography Request",
+          body: "We're a non-profit organizing a charity event next month and need a photographer to document the event. While we can't pay much, we can offer credit and exposure to our network.",
+          date: "5 days ago",
+          website: "Client Showcase",
+          read: false,
+          starred: false,
+        },
+        {
+          id: 10,
+          sender: "James Wilson",
+          email: "james@techreview.com",
+          subject: "Guest Blog Post Inquiry",
+          body: "We'd love to feature a guest post from you on our tech review blog. Your expertise in content creation would be valuable to our audience. What topics would you be interested in writing about?",
+          date: "6 days ago",
+          website: "Personal Blog",
+          read: true,
+          starred: false,
+        },
+        {
+          id: 11,
+          sender: "Sophia Lee",
+          email: "sophia@travelagency.com",
+          subject: "Travel Photography Commission",
+          body: "We're creating a new travel brochure and need stunning landscape photos. Your photography blog shows you have the perfect eye for travel photography. Are you available for commissioned work?",
+          date: "1 week ago",
+          website: "Photography Blog",
+          read: true,
+          starred: true,
+        },
+        {
+          id: 12,
+          sender: "Daniel Brown",
+          email: "daniel@consultingfirm.com",
+          subject: "Workshop Facilitation",
+          body: "We're organizing a workshop on digital content creation for our corporate clients. Would you be interested in being a guest speaker? We offer an honorarium of $1,500 for a half-day session.",
+          date: "1 week ago",
+          website: "Portfolio Studio",
+          read: true,
+          starred: false,
+        },
+      ];
+
+      // Pagination variables
+      let currentPage = 1;
+      const itemsPerPage = 5;
+      let filteredMessages = [...messages];
+      let currentFilter = "all";
+      let selectedMessageId = null;
+
+      // DOM elements
+      const messagesList = document.getElementById("messagesList");
+      const messageDetail = document.getElementById("messageDetail");
+      const noMessageSelected = document.getElementById("noMessageSelected");
+      const messageDetailContent = document.getElementById(
+        "messageDetailContent",
+      );
+      const totalMessages = document.getElementById("totalMessages");
+      const filterMessages = document.getElementById("filterMessages");
+      const searchMessages = document.getElementById("searchMessages");
+      const markAllRead = document.getElementById("markAllRead");
+      const deleteSelected = document.getElementById("deleteSelected");
+      const starMessage = document.getElementById("starMessage");
+      const deleteMessage = document.getElementById("deleteMessage");
+      const markAsRead = document.getElementById("markAsRead");
+      const markAsUnread = document.getElementById("markAsUnread");
+      const replyEmail = document.getElementById("replyEmail");
+      const prevPage = document.getElementById("prevPage");
+      const nextPage = document.getElementById("nextPage");
+      const paginationNumbers = document.getElementById("paginationNumbers");
+      const startIndex = document.getElementById("startIndex");
+      const endIndex = document.getElementById("endIndex");
+      const totalItems = document.getElementById("totalItems");
+
+      // Initialize
+      function init() {
+        renderMessages();
+        updatePagination();
+        updateUnreadCount();
+      }
+
+      // Render messages list
+      function renderMessages() {
+        messagesList.innerHTML = "";
+
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const pageMessages = filteredMessages.slice(start, end);
+
+        if (pageMessages.length === 0) {
+          messagesList.innerHTML = `
+            <div class="p-8 text-center">
+              <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="inbox" class="w-6 h-6 text-gray-400"></i>
+              </div>
+              <p class="text-gray-500">No messages found</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        pageMessages.forEach((message) => {
+          const messageElement = document.createElement("div");
+          messageElement.className = `message-item p-4 cursor-pointer ${message.read ? "" : "unread"} ${selectedMessageId === message.id ? "active" : ""}`;
+          messageElement.dataset.id = message.id;
+
+          const initials = message.sender
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .toUpperCase();
+
+          messageElement.innerHTML = `
+            <div class="flex items-start space-x-3">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center">
+                  <span class="text-white font-medium text-xs">${initials}</span>
+                </div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between mb-1">
+                  <p class="text-sm font-medium text-gray-900 truncate">${message.sender}</p>
+                  <div class="flex items-center space-x-1 ml-2">
+                    ${message.starred ? '<i data-lucide="star" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i>' : ""}
+                    ${!message.read ? '<span class="w-2 h-2 bg-indigo-600 rounded-full"></span>' : ""}
+                  </div>
+                </div>
+                <p class="text-sm font-semibold text-gray-800 truncate">${message.subject}</p>
+                <p class="text-xs text-gray-500 truncate mt-0.5">${message.website}</p>
+                <p class="text-xs text-gray-400 mt-1">${message.date}</p>
+              </div>
+            </div>
+          `;
+
+          messageElement.addEventListener("click", () => {
+            selectMessage(message.id);
+          });
+
+          messagesList.appendChild(messageElement);
+        });
+
+        lucide.createIcons();
+      }
+
+      // Select a message
+      function selectMessage(id) {
+        selectedMessageId = id;
+        const message = messages.find((m) => m.id === id);
+
+        // Update UI
+        document.querySelectorAll(".message-item").forEach((item) => {
+          item.classList.remove("active");
+          if (parseInt(item.dataset.id) === id) {
+            item.classList.add("active");
+          }
+        });
+
+        // Show message detail
+        noMessageSelected.classList.add("hidden");
+        messageDetailContent.classList.remove("hidden");
+
+        // Update message details
+        document.getElementById("messageSubject").textContent = message.subject;
+        document.getElementById("senderName").textContent = message.sender;
+        document.getElementById("senderEmail").textContent = message.email;
+        document.getElementById("messageDate").textContent = message.date;
+        document.getElementById("messageWebsite").textContent = message.website;
+        document.getElementById("messageBody").innerHTML = `<p>${message.body}</p>`;
+
+        // Update sender initials
+        const initials = message.sender
+          .split(" ")
+          .map((n) => n[0])
+          .join("")
+          .toUpperCase();
+        document.getElementById("senderInitials").textContent = initials;
+
+        // Update star button
+        const starIcon = starMessage.querySelector("i");
+        if (message.starred) {
+          starIcon.classList.add("fill-amber-500", "text-amber-500");
+          starIcon.classList.remove("text-gray-400");
+        } else {
+          starIcon.classList.remove("fill-amber-500", "text-amber-500");
+          starIcon.classList.add("text-gray-400");
+        }
+
+        // Update reply email link
+        replyEmail.href = `mailto:${message.email}?subject=Re: ${message.subject}`;
+
+        // Mark as read if unread
+        if (!message.read) {
+          message.read = true;
+          updateUnreadCount();
+          renderMessages();
+        }
+
+        lucide.createIcons();
+      }
+
+      // Update pagination
+      function updatePagination() {
+        const totalPages = Math.ceil(filteredMessages.length / itemsPerPage);
+        const start = (currentPage - 1) * itemsPerPage + 1;
+        const end = Math.min(currentPage * itemsPerPage, filteredMessages.length);
+
+        // Update indices
+        startIndex.textContent = start;
+        endIndex.textContent = end;
+        totalItems.textContent = filteredMessages.length;
+        totalMessages.textContent = filteredMessages.length;
+
+        // Update pagination numbers
+        paginationNumbers.innerHTML = "";
+        const maxVisiblePages = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+        if (endPage - startPage + 1 < maxVisiblePages) {
+          startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+          const pageBtn = document.createElement("button");
+          pageBtn.className = `pagination-btn w-8 h-8 flex items-center justify-center rounded-md text-sm font-medium ${i === currentPage ? "active" : ""}`;
+          pageBtn.textContent = i;
+          pageBtn.addEventListener("click", () => {
+            currentPage = i;
+            renderMessages();
+            updatePagination();
+          });
+          paginationNumbers.appendChild(pageBtn);
+        }
+
+        // Update prev/next buttons
+        prevPage.disabled = currentPage === 1;
+        nextPage.disabled = currentPage === totalPages;
+
+        if (prevPage.disabled) {
+          prevPage.classList.add("disabled");
+        } else {
+          prevPage.classList.remove("disabled");
+        }
+
+        if (nextPage.disabled) {
+          nextPage.classList.add("disabled");
+        } else {
+          nextPage.classList.remove("disabled");
+        }
+      }
+
+      // Update unread count
+      function updateUnreadCount() {
+        const unreadCount = messages.filter((m) => !m.read).length;
+        document.getElementById("unreadCount").textContent = unreadCount;
+      }
+
+      // Filter messages
+      function filterMessagesList() {
+        const filterValue = filterMessages.value;
+        const searchValue = searchMessages.value.toLowerCase();
+        currentFilter = filterValue;
+
+        filteredMessages = messages.filter((message) => {
+          // Apply search filter
+          const matchesSearch =
+            searchValue === "" ||
+            message.sender.toLowerCase().includes(searchValue) ||
+            message.subject.toLowerCase().includes(searchValue) ||
+            message.body.toLowerCase().includes(searchValue) ||
+            message.website.toLowerCase().includes(searchValue);
+
+          // Apply type filter
+          let matchesFilter = true;
+          switch (filterValue) {
+            case "unread":
+              matchesFilter = !message.read;
+              break;
+            case "read":
+              matchesFilter = message.read;
+              break;
+            case "starred":
+              matchesFilter = message.starred;
+              break;
+            default:
+              matchesFilter = true;
+          }
+
+          return matchesSearch && matchesFilter;
+        });
+
+        currentPage = 1;
+        renderMessages();
+        updatePagination();
+      }
+
+      // Event listeners
+      filterMessages.addEventListener("change", filterMessagesList);
+      searchMessages.addEventListener("input", filterMessagesList);
+
+      markAllRead.addEventListener("click", () => {
+        messages.forEach((message) => {
+          message.read = true;
+        });
+        updateUnreadCount();
+        filterMessagesList();
+        alert("All messages marked as read");
+      });
+
+      deleteSelected.addEventListener("click", () => {
+        if (confirm("Are you sure you want to delete selected messages?")) {
+          alert("Delete functionality would be implemented here");
+        }
+      });
+
+      starMessage.addEventListener("click", () => {
+        if (selectedMessageId) {
+          const message = messages.find((m) => m.id === selectedMessageId);
+          message.starred = !message.starred;
+          selectMessage(selectedMessageId);
+          filterMessagesList();
+        }
+      });
+
+      deleteMessage.addEventListener("click", () => {
+        if (selectedMessageId && confirm("Delete this message?")) {
+          const index = messages.findIndex((m) => m.id === selectedMessageId);
+          if (index !== -1) {
+            messages.splice(index, 1);
+            selectedMessageId = null;
+            noMessageSelected.classList.remove("hidden");
+            messageDetailContent.classList.add("hidden");
+            filterMessagesList();
+            updateUnreadCount();
+          }
+        }
+      });
+
+      markAsRead.addEventListener("click", () => {
+        if (selectedMessageId) {
+          const message = messages.find((m) => m.id === selectedMessageId);
+          message.read = true;
+          selectMessage(selectedMessageId);
+          filterMessagesList();
+        }
+      });
+
+      markAsUnread.addEventListener("click", () => {
+        if (selectedMessageId) {
+          const message = messages.find((m) => m.id === selectedMessageId);
+          message.read = false;
+          selectMessage(selectedMessageId);
+          filterMessagesList();
+        }
+      });
+
+      prevPage.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderMessages();
+          updatePagination();
+        }
+      });
+
+      nextPage.addEventListener("click", () => {
+        const totalPages = Math.ceil(filteredMessages.length / itemsPerPage);
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderMessages();
+          updatePagination();
+        }
+      });
+
+      // Initialize the page
+      init();
+    </script>
+  </body>
+</html>

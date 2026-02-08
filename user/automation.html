@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Workspace | Automations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      * {
+        font-family: "DM Sans", sans-serif;
+      }
+
+      .sidebar-link {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .sidebar-link:hover {
+        background: rgba(99, 102, 241, 0.06);
+      }
+
+      .sidebar-link.active {
+        background: rgba(99, 102, 241, 0.1);
+        color: #6366f1;
+      }
+
+      .automation-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .automation-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+      }
+
+      .dropdown-menu {
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .dropdown-menu.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+      }
+
+      .website-item {
+        transition: all 0.15s;
+      }
+
+      .website-item:hover {
+        background: #f9fafb;
+      }
+
+      .website-item.active {
+        background: rgba(99, 102, 241, 0.05);
+        border-left: 3px solid #6366f1;
+      }
+
+      .dropdown-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #c7d2fe #f5f5f5;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-track {
+        background: #f5f5f5;
+        border-radius: 3px;
+      }
+
+      .dropdown-scroll::-webkit-scrollbar-thumb {
+        background-color: #c7d2fe;
+        border-radius: 3px;
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 24px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #d1d5db;
+        transition: 0.3s;
+        border-radius: 24px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: #6366f1;
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(24px);
+      }
+
+      .automation-status-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 9999px;
+        font-weight: 500;
+      }
+
+      .automation-status-badge.active {
+        background-color: #d1fae5;
+        color: #059669;
+      }
+
+      .automation-status-badge.paused {
+        background-color: #fef3c7;
+        color: #d97706;
+      }
+
+      .automation-status-badge.error {
+        background-color: #fee2e2;
+        color: #dc2626;
+      }
+
+      .automation-trigger {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border-left: 4px solid #0ea5e9;
+      }
+
+      .automation-action {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border-left: 4px solid #10b981;
+      }
+
+      .automation-connector {
+        height: 40px;
+        width: 2px;
+        background-color: #e5e7eb;
+        margin-left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .automation-connector.active {
+        background-color: #6366f1;
+      }
+
+      @media (max-width: 768px) {
+        .automation-connector {
+          height: 2px;
+          width: 80%;
+          margin: 0 auto;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-900">
+    <div
+      id="overlay"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+    ></div>
+
+    <aside
+      id="sidebar"
+      class="sidebar fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transition-transform duration-300 lg:translate-x-0"
+    >
+      <div class="flex flex-col h-full">
+        <div class="px-5 py-5 border-b border-gray-100">
+          <div class="flex items-center space-x-2.5">
+            <div
+              class="w-9 h-9 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center"
+            >
+              <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-base font-semibold text-gray-900">
+                CreatorSpace
+              </h1>
+              <p class="text-xs text-gray-500">Workspace</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 overflow-y-auto">
+          <div class="space-y-0.5">
+            <a
+              href="#dashboard"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </a>
+            <a
+              href="#website-builder"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="edit-3" class="w-4 h-4"></i>
+              <span>Website Builder</span>
+            </a>
+            <a
+              href="#files"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>File Manager</span>
+            </a>
+            <a
+              href="#messages"
+              class="sidebar-link flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <div class="flex items-center space-x-2.5">
+                <i data-lucide="inbox" class="w-4 h-4"></i>
+                <span>Messages</span>
+              </div>
+              <span
+                class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-semibold rounded"
+                >8</span
+              >
+            </a>
+            <a
+              href="#automations"
+              class="sidebar-link active flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium"
+            >
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Automations</span>
+            </a>
+            <a
+              href="#analytics"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+            >
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span>Analytics</span>
+            </a>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-gray-100">
+            <p
+              class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2"
+            >
+              Settings
+            </p>
+            <div class="space-y-0.5">
+              <a
+                href="#team"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Team</span>
+              </a>
+              <a
+                href="#billing"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>Billing</span>
+              </a>
+              <a
+                href="#settings"
+                class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              >
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+
+          <div
+            class="mt-4 mx-3 p-3.5 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg border border-indigo-100"
+          >
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-sm font-medium text-gray-700">Automations Used</p>
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-indigo-600"></i>
+            </div>
+            <div class="mb-2">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="text-xs text-gray-600">12 of 20 Active</span>
+                <span class="text-xs font-semibold text-indigo-600">60%</span>
+              </div>
+              <div class="w-full bg-white rounded-full h-1.5 overflow-hidden">
+                <div
+                  class="bg-gradient-to-r from-indigo-600 to-purple-600 h-1.5 rounded-full"
+                  style="width: 60%"
+                ></div>
+              </div>
+            </div>
+            <button
+              class="w-full mt-2.5 px-3 py-1.5 bg-white hover:bg-gray-50 text-indigo-700 text-xs font-medium rounded-md transition-colors border border-indigo-200"
+              onclick="upgradeAutomationLimit()"
+            >
+              Upgrade for More
+            </button>
+          </div>
+        </nav>
+
+        <div class="px-3 py-3 border-t border-gray-100">
+          <div
+            class="flex items-center justify-between p-2.5 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            <div class="flex items-center space-x-2.5 flex-1 min-w-0">
+              <div
+                class="w-8 h-8 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <span class="text-white font-medium text-xs">JD</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 truncate">
+                  John Doe
+                </p>
+                <p class="text-xs text-gray-500 truncate">Free Plan</p>
+              </div>
+            </div>
+            <button
+              onclick="logout()"
+              class="p-1.5 hover:bg-gray-100 rounded-md transition-colors flex-shrink-0"
+              title="Logout"
+            >
+              <i data-lucide="log-out" class="w-4 h-4 text-gray-500"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="lg:ml-64 min-h-screen flex flex-col">
+      <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <button
+                id="mobileMenuBtn"
+                class="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <i data-lucide="menu" class="w-5 h-5 text-gray-700"></i>
+              </button>
+
+              <div class="relative">
+                <button
+                  id="websiteDropdownBtn"
+                  class="flex items-center space-x-2 px-3 py-2 hover:bg-gray-50 rounded-lg transition-colors border border-gray-200"
+                >
+                  <i data-lucide="globe" class="w-4 h-4 text-gray-600"></i>
+                  <span
+                    id="activeWebsiteName"
+                    class="text-sm font-medium text-gray-900 hidden sm:block"
+                    >Portfolio Studio</span
+                  >
+                  <i
+                    data-lucide="chevron-down"
+                    class="w-4 h-4 text-gray-400"
+                  ></i>
+                </button>
+
+                <div
+                  id="websiteDropdown"
+                  class="dropdown-menu absolute top-full left-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
+                >
+                  <div class="p-3 border-b border-gray-100">
+                    <p
+                      class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                    >
+                      Your Websites
+                    </p>
+                  </div>
+                  <div class="max-h-80 overflow-y-auto p-2 dropdown-scroll">
+                    <button
+                      class="website-item active w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Portfolio Studio"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i data-lucide="layout" class="w-4 h-4 text-white"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Portfolio Studio
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          adamstudio.yourplatform.com
+                        </p>
+                      </div>
+                      <i
+                        data-lucide="check-circle"
+                        class="w-4 h-4 text-indigo-600 flex-shrink-0"
+                      ></i>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Photography Blog"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Photography Blog
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          photos.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      class="website-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left"
+                      data-website="Client Showcase"
+                    >
+                      <div
+                        class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <i
+                          data-lucide="briefcase"
+                          class="w-4 h-4 text-white"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">
+                          Client Showcase
+                        </p>
+                        <p class="text-xs text-gray-500 truncate">
+                          clients.yourplatform.com
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                  <div class="p-3 border-t border-gray-100">
+                    <button
+                      class="w-full flex items-center justify-center space-x-2 px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium"
+                      onclick="createNewWebsite()"
+                    >
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span>New Website</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <div
+                class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2"
+              >
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 mr-2"></i>
+                <input
+                  type="text"
+                  placeholder="Search automations..."
+                  class="bg-transparent text-sm focus:outline-none text-gray-700 placeholder-gray-400 w-40"
+                  id="searchAutomations"
+                />
+              </div>
+              <button
+                class="p-2 hover:bg-gray-100 rounded-lg transition-colors relative"
+              >
+                <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                <span
+                  class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"
+                ></span>
+              </button>
+              <button
+                class="flex items-center space-x-2 px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium"
+                onclick="createNewAutomation()"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">New Automation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 bg-gray-50">
+        <div class="mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">Automations</h2>
+              <p class="text-sm text-gray-500 mt-0.5">
+                Streamline your workflow with automated actions
+              </p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <div class="relative">
+                <select class="pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                  <option>All Websites</option>
+                  <option>Portfolio Studio</option>
+                  <option>Photography Blog</option>
+                  <option>Client Showcase</option>
+                </select>
+                <i data-lucide="filter" class="w-4 h-4 text-gray-400 absolute left-3 top-2.5"></i>
+              </div>
+              <div class="relative">
+                <select class="pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                  <option>All Status</option>
+                  <option>Active</option>
+                  <option>Paused</option>
+                  <option>Error</option>
+                </select>
+                <i data-lucide="activity" class="w-4 h-4 text-gray-400 absolute left-3 top-2.5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automation Cards Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <!-- Automation Card 1 -->
+          <div class="automation-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="mail" class="w-5 h-5 text-white"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-semibold text-gray-900">Contact Form to Google Drive</h3>
+                    <p class="text-sm text-gray-500">Portfolio Studio</p>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="automation-status-badge active">Active</span>
+                  <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="mb-4">
+                <div class="automation-trigger p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="zap" class="w-4 h-4 text-blue-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Trigger</span>
+                  </div>
+                  <p class="text-sm text-gray-700">When a contact form is submitted on Portfolio Studio</p>
+                </div>
+                <div class="automation-connector active my-2"></div>
+                <div class="automation-action p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="folder" class="w-4 h-4 text-green-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Action</span>
+                  </div>
+                  <p class="text-sm text-gray-700">Save form data as PDF in Google Drive "Leads" folder</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-sm text-gray-500">
+                <div class="flex items-center space-x-4">
+                  <span class="flex items-center">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i>
+                    Last ran: 2 hours ago
+                  </span>
+                  <span class="flex items-center">
+                    <i data-lucide="play" class="w-3.5 h-3.5 mr-1"></i>
+                    342 runs
+                  </span>
+                </div>
+                <button class="text-indigo-600 hover:text-indigo-700 font-medium">
+                  Edit
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Automation Card 2 -->
+          <div class="automation-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="upload" class="w-5 h-5 text-white"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-semibold text-gray-900">File Upload Notification</h3>
+                    <p class="text-sm text-gray-500">Photography Blog</p>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="automation-status-badge active">Active</span>
+                  <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="mb-4">
+                <div class="automation-trigger p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="zap" class="w-4 h-4 text-blue-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Trigger</span>
+                  </div>
+                  <p class="text-sm text-gray-700">When a new image is uploaded to "Portfolio" folder</p>
+                </div>
+                <div class="automation-connector active my-2"></div>
+                <div class="automation-action p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="bell" class="w-4 h-4 text-green-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Action</span>
+                  </div>
+                  <p class="text-sm text-gray-700">Send Slack notification to #new-photos channel</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-sm text-gray-500">
+                <div class="flex items-center space-x-4">
+                  <span class="flex items-center">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i>
+                    Last ran: 1 day ago
+                  </span>
+                  <span class="flex items-center">
+                    <i data-lucide="play" class="w-3.5 h-3.5 mr-1"></i>
+                    128 runs
+                  </span>
+                </div>
+                <button class="text-indigo-600 hover:text-indigo-700 font-medium">
+                  Edit
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Automation Card 3 -->
+          <div class="automation-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="calendar" class="w-5 h-5 text-white"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-semibold text-gray-900">Weekly Analytics Report</h3>
+                    <p class="text-sm text-gray-500">All Websites</p>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="automation-status-badge paused">Paused</span>
+                  <label class="switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="mb-4">
+                <div class="automation-trigger p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="zap" class="w-4 h-4 text-blue-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Trigger</span>
+                  </div>
+                  <p class="text-sm text-gray-700">Every Monday at 9:00 AM</p>
+                </div>
+                <div class="automation-connector my-2"></div>
+                <div class="automation-action p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="bar-chart" class="w-4 h-4 text-green-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Action</span>
+                  </div>
+                  <p class="text-sm text-gray-700">Generate analytics report and email to team</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-sm text-gray-500">
+                <div class="flex items-center space-x-4">
+                  <span class="flex items-center">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i>
+                    Last ran: 1 week ago
+                  </span>
+                  <span class="flex items-center">
+                    <i data-lucide="play" class="w-3.5 h-3.5 mr-1"></i>
+                    24 runs
+                  </span>
+                </div>
+                <button class="text-indigo-600 hover:text-indigo-700 font-medium">
+                  Edit
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Automation Card 4 -->
+          <div class="automation-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="credit-card" class="w-5 h-5 text-white"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-semibold text-gray-900">Payment Received Alert</h3>
+                    <p class="text-sm text-gray-500">Client Showcase</p>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="automation-status-badge error">Error</span>
+                  <label class="switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="mb-4">
+                <div class="automation-trigger p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="zap" class="w-4 h-4 text-blue-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Trigger</span>
+                  </div>
+                  <p class="text-sm text-gray-700">When a Stripe payment is completed successfully</p>
+                </div>
+                <div class="automation-connector my-2"></div>
+                <div class="automation-action p-3 rounded-lg">
+                  <div class="flex items-center space-x-2 mb-1">
+                    <i data-lucide="message-square" class="w-4 h-4 text-green-600"></i>
+                    <span class="text-sm font-medium text-gray-900">Action</span>
+                  </div>
+                  <p class="text-sm text-gray-700">Send thank you email with invoice to client</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-sm text-gray-500">
+                <div class="flex items-center space-x-4">
+                  <span class="flex items-center text-red-600">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5 mr-1"></i>
+                    Connection error
+                  </span>
+                </div>
+                <button class="text-indigo-600 hover:text-indigo-700 font-medium">
+                  Fix
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popular Templates Section -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">Popular Templates</h3>
+            <button class="text-sm font-medium text-indigo-600 hover:text-indigo-700">
+              View all templates →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-lg border border-gray-200 hover:border-indigo-300 transition-colors">
+              <div class="flex items-center space-x-3 mb-3">
+                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="mail" class="w-4 h-4 text-blue-600"></i>
+                </div>
+                <h4 class="text-sm font-medium text-gray-900">Contact to CRM</h4>
+              </div>
+              <p class="text-sm text-gray-500 mb-3">Save contact form submissions to your CRM automatically</p>
+              <button class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                Use Template
+              </button>
+            </div>
+            <div class="bg-white p-4 rounded-lg border border-gray-200 hover:border-indigo-300 transition-colors">
+              <div class="flex items-center space-x-3 mb-3">
+                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="file-text" class="w-4 h-4 text-green-600"></i>
+                </div>
+                <h4 class="text-sm font-medium text-gray-900">File Backup</h4>
+              </div>
+              <p class="text-sm text-gray-500 mb-3">Automatically backup new files to Google Drive</p>
+              <button class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                Use Template
+              </button>
+            </div>
+            <div class="bg-white p-4 rounded-lg border border-gray-200 hover:border-indigo-300 transition-colors">
+              <div class="flex items-center space-x-3 mb-3">
+                <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4 text-purple-600"></i>
+                </div>
+                <h4 class="text-sm font-medium text-gray-900">New User Welcome</h4>
+              </div>
+              <p class="text-sm text-gray-500 mb-3">Send welcome email when someone signs up on your site</p>
+              <button class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                Use Template
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automation Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-lg border border-gray-200">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-base font-semibold text-gray-900">Automation Runs</h4>
+              <i data-lucide="activity" class="w-5 h-5 text-indigo-600"></i>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gray-900 mb-2">1,248</div>
+              <p class="text-sm text-gray-500">This month</p>
+              <div class="mt-3 flex items-center justify-center text-green-600 text-sm">
+                <i data-lucide="trending-up" class="w-4 h-4 mr-1"></i>
+                <span>+18% from last month</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-lg border border-gray-200">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-base font-semibold text-gray-900">Time Saved</h4>
+              <i data-lucide="clock" class="w-5 h-5 text-emerald-600"></i>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gray-900 mb-2">42h</div>
+              <p class="text-sm text-gray-500">Estimated manual work</p>
+              <div class="mt-3 text-sm text-gray-600">
+                That's about 5 work days!
+              </div>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-lg border border-gray-200">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-base font-semibold text-gray-900">Success Rate</h4>
+              <i data-lucide="check-circle" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gray-900 mb-2">98.2%</div>
+              <p class="text-sm text-gray-500">Automations completed</p>
+              <div class="mt-3 text-sm text-gray-600">
+                Only 2 automations had errors
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer
+        class="bg-white border-t border-gray-100 px-4 sm:px-6 lg:px-8 py-4"
+      >
+        <div
+          class="flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <p class="text-sm text-gray-500">
+            © 2024 CreatorSpace. All rights reserved.
+          </p>
+          <div class="flex items-center space-x-5">
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Help</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Docs</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >API</a
+            >
+            <a
+              href="#"
+              class="text-sm text-gray-600 hover:text-indigo-600 transition-colors"
+              >Status</a
+            >
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      // Mobile sidebar toggle
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("overlay");
+
+      function toggleSidebar() {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("hidden");
+      }
+
+      mobileMenuBtn.addEventListener("click", toggleSidebar);
+      overlay.addEventListener("click", toggleSidebar);
+
+      // Website dropdown functionality
+      const websiteDropdownBtn = document.getElementById("websiteDropdownBtn");
+      const websiteDropdown = document.getElementById("websiteDropdown");
+      let isDropdownOpen = false;
+
+      websiteDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isDropdownOpen = !isDropdownOpen;
+        websiteDropdown.classList.toggle("show", isDropdownOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !websiteDropdown.contains(e.target) &&
+          !websiteDropdownBtn.contains(e.target)
+        ) {
+          isDropdownOpen = false;
+          websiteDropdown.classList.remove("show");
+        }
+      });
+
+      // Switch website functionality
+      document.querySelectorAll(".website-item").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          const websiteName = item.getAttribute("data-website");
+          
+          document.getElementById("activeWebsiteName").textContent = websiteName;
+          
+          document.querySelectorAll(".website-item").forEach((w) => {
+            w.classList.remove("active");
+            const checkIcon = w.querySelector('i[data-lucide="check-circle"]');
+            if (checkIcon) {
+              checkIcon.remove();
+            }
+          });
+
+          item.classList.add("active");
+          
+          const checkIcon = document.createElement("i");
+          checkIcon.setAttribute("data-lucide", "check-circle");
+          checkIcon.classList.add("w-4", "h-4", "text-indigo-600", "flex-shrink-0");
+          item.appendChild(checkIcon);
+          
+          lucide.createIcons();
+
+          isDropdownOpen = false;
+          websiteDropdown.classList.remove("show");
+          
+          // Update automation cards to show current website
+          updateAutomationCardsForWebsite(websiteName);
+        });
+      });
+
+      function updateAutomationCardsForWebsite(websiteName) {
+        // This function would update automation cards based on selected website
+        console.log(`Updating automations for: ${websiteName}`);
+        // In a real app, this would fetch automations for the selected website
+      }
+
+      // Sidebar navigation
+      document.querySelectorAll(".sidebar-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          document
+            .querySelectorAll(".sidebar-link")
+            .forEach((l) => l.classList.remove("active"));
+
+          link.classList.add("active");
+
+          if (window.innerWidth < 1024) {
+            toggleSidebar();
+          }
+        });
+      });
+
+      // Toggle switches
+      document.querySelectorAll('.switch input[type="checkbox"]').forEach((toggle) => {
+        toggle.addEventListener('change', function() {
+          const card = this.closest('.automation-card');
+          const statusBadge = card.querySelector('.automation-status-badge');
+          const connector = card.querySelector('.automation-connector');
+          
+          if (this.checked) {
+            statusBadge.textContent = 'Active';
+            statusBadge.className = 'automation-status-badge active';
+            connector.classList.add('active');
+          } else {
+            statusBadge.textContent = 'Paused';
+            statusBadge.className = 'automation-status-badge paused';
+            connector.classList.remove('active');
+          }
+        });
+      });
+
+      // Search functionality
+      const searchInput = document.getElementById('searchAutomations');
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const cards = document.querySelectorAll('.automation-card');
+        
+        cards.forEach(card => {
+          const title = card.querySelector('h3').textContent.toLowerCase();
+          const description = card.querySelector('.text-sm.text-gray-500').textContent.toLowerCase();
+          
+          if (title.includes(searchTerm) || description.includes(searchTerm)) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+
+      // Filter functionality
+      const websiteFilter = document.querySelector('select:nth-of-type(1)');
+      const statusFilter = document.querySelector('select:nth-of-type(2)');
+      
+      [websiteFilter, statusFilter].forEach(filter => {
+        filter.addEventListener('change', filterAutomations);
+      });
+
+      function filterAutomations() {
+        const selectedWebsite = websiteFilter.value;
+        const selectedStatus = statusFilter.value;
+        
+        document.querySelectorAll('.automation-card').forEach(card => {
+          const website = card.querySelector('.text-sm.text-gray-500').textContent;
+          const statusBadge = card.querySelector('.automation-status-badge');
+          const status = statusBadge ? statusBadge.textContent.toLowerCase() : '';
+          
+          const websiteMatch = selectedWebsite === 'All Websites' || website.includes(selectedWebsite);
+          const statusMatch = selectedStatus === 'All Status' || status.includes(selectedStatus.toLowerCase());
+          
+          card.style.display = (websiteMatch && statusMatch) ? 'block' : 'none';
+        });
+      }
+
+      // Button actions
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          alert("Logging out... Redirecting to login page.");
+        }
+      }
+
+      function createNewWebsite() {
+        alert("Opening website creation wizard...");
+        websiteDropdown.classList.remove("show");
+        isDropdownOpen = false;
+      }
+
+      function createNewAutomation() {
+        alert("Opening automation builder...");
+        // In a real app, this would open a modal or redirect to builder
+      }
+
+      function upgradeAutomationLimit() {
+        alert("Opening upgrade plans...");
+      }
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 1024) {
+          sidebar.classList.remove("open");
+          overlay.classList.add("hidden");
+        }
+      });
+
+      // Initialize with some sample data
+      document.addEventListener('DOMContentLoaded', function() {
+        // Set current date in footer
+        const currentYear = new Date().getFullYear();
+        document.querySelector('footer p').textContent = `© ${currentYear} CreatorSpace. All rights reserved.`;
+      });
+    </script>
+  </body>
+</html>

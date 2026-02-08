@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Creator Workspace | Dashboard</title>
+    <title>Creator Workspace | File Manager</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,23 +30,70 @@
         color: #6366f1;
       }
 
-      .stat-card {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      .file-item {
+        transition: all 0.2s ease;
       }
 
-      .stat-card:hover {
+      .file-item:hover {
         transform: translateY(-2px);
-        box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       }
 
-      @media (max-width: 1024px) {
-        .sidebar {
-          transform: translateX(-100%);
-        }
+      .file-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+      }
 
-        .sidebar.open {
-          transform: translateX(0);
+      @media (max-width: 640px) {
+        .file-grid {
+          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
         }
+      }
+
+      .folder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      @media (max-width: 640px) {
+        .folder-grid {
+          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        }
+      }
+
+      .modal {
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .modal.open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-overlay {
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-content {
+        transform: translateY(-20px);
+        transition: transform 0.3s ease;
+      }
+
+      .modal.open .modal-content {
+        transform: translateY(0);
+      }
+
+      .details-sidebar {
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      }
+
+      .details-sidebar.open {
+        transform: translateX(0);
       }
 
       .dropdown-menu {
@@ -62,104 +109,71 @@
         pointer-events: all;
       }
 
-      .website-item {
-        transition: all 0.15s;
+      .toast {
+        transform: translateX(100%);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      .website-item:hover {
-        background: #f9fafb;
+      .toast.show {
+        transform: translateX(0);
+        opacity: 1;
       }
 
-      .website-item.active {
-        background: rgba(99, 102, 241, 0.05);
-        border-left: 3px solid #6366f1;
-      }
-
-      .dropdown-scroll {
-        scrollbar-width: thin;
-        scrollbar-color: #c7d2fe #f5f5f5;
-      }
-
-      .dropdown-scroll::-webkit-scrollbar {
-        width: 6px;
-      }
-
-      .dropdown-scroll::-webkit-scrollbar-track {
-        background: #f5f5f5;
-        border-radius: 3px;
-      }
-
-      .dropdown-scroll::-webkit-scrollbar-thumb {
-        background-color: #c7d2fe;
-        border-radius: 3px;
-      }
-
-      .stats-container {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 100%;
-        gap: 1rem;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-      }
-
-      .stats-container::-webkit-scrollbar {
-        display: none;
-      }
-
-      .stat-card-slide {
-        scroll-snap-align: start;
-        flex-shrink: 0;
-        width: 100%;
-      }
-
-      @media (min-width: 640px) {
-        .stats-container {
-          grid-template-columns: repeat(2, 1fr);
-          grid-auto-flow: row;
-          overflow-x: visible;
-          scroll-snap-type: none;
-        }
-
-        .stat-card-slide {
-          scroll-snap-align: none;
-        }
-      }
-
-      @media (min-width: 1024px) {
-        .stats-container {
-          grid-template-columns: repeat(4, 1fr);
-        }
-      }
-
-      .scroll-indicator {
-        gap: 6px;
-        margin-top: 12px;
-      }
-
-      .scroll-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #d1d5db;
+      .upload-area {
+        border: 2px dashed #c7d2fe;
         transition: all 0.3s ease;
       }
 
-      .scroll-dot.active {
-        width: 20px;
+      .upload-area.dragover {
+        border-color: #6366f1;
+        background: rgba(99, 102, 241, 0.05);
+      }
+
+      .progress-bar {
+        transition: width 0.3s ease;
+      }
+
+      .pagination-btn {
+        transition: all 0.2s ease;
+      }
+
+      .pagination-btn:hover:not(:disabled) {
+        background: #f3f4f6;
+      }
+
+      .pagination-btn.active {
         background: #6366f1;
-        border-radius: 10px;
+        color: white;
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+      }
+
+      .breadcrumb-item {
+        transition: all 0.2s ease;
+      }
+
+      .breadcrumb-item:hover:not(:last-child) {
+        color: #6366f1;
       }
     </style>
   </head>
   <body class="bg-gray-50 text-gray-900">
+    <!-- Overlay for mobile sidebar -->
     <div
       id="overlay"
       class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
     ></div>
 
+    <!-- Sidebar -->
     <aside
       id="sidebar"
       class="sidebar fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transition-transform duration-300 lg:translate-x-0"
@@ -184,8 +198,8 @@
         <nav class="flex-1 px-3 py-4 overflow-y-auto">
           <div class="space-y-0.5">
             <a
-              href="#dashboard"
-              class="sidebar-link active flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium"
+              href="index.html"
+              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
             >
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span>Dashboard</span>
@@ -198,8 +212,8 @@
               <span>Website Builder</span>
             </a>
             <a
-              href="#files"
-              class="sidebar-link flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600"
+              href="#"
+              class="sidebar-link active flex items-center space-x-2.5 px-3 py-2.5 rounded-lg text-sm font-medium"
             >
               <i data-lucide="folder-open" class="w-4 h-4"></i>
               <span>File Manager</span>
@@ -274,7 +288,7 @@
                 class="w-3.5 h-3.5 text-indigo-600"
               ></i>
             </div>
-            <div class="mb-2">
+            <div class="mb S2">
               <div class="flex items-baseline justify-between mb-1">
                 <span class="text-xs text-gray-600">2.8 GB of 5 GB</span>
                 <span class="text-xs font-semibold text-indigo-600">56%</span>
@@ -323,8 +337,9 @@
       </div>
     </aside>
 
+    <!-- Main Content -->
     <div class="lg:ml-64 min-h-screen flex flex-col">
-      <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+            <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
         <div class="px-4 sm:px-6 lg:px-8 py-3.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -507,261 +522,153 @@
           </div>
         </div>
       </header>
-
       <main class="flex-1 p-4 sm:p-6 lg:p-8 bg-gray-50">
+        <!-- Breadcrumbs -->
         <div class="mb-6">
-          <h2 class="text-xl font-semibold text-gray-900">Dashboard</h2>
-          <p class="text-sm text-gray-500 mt-0.5">Welcome back, John 👋</p>
-          <div
-            class="mt-3 flex items-center text-sm text-gray-600 bg-white rounded-lg p-3 border border-gray-200 max-w-fit"
-          >
-            <i data-lucide="globe" class="w-4 h-4 text-indigo-600 mr-2"></i>
-            <span>Currently viewing:</span>
-            <span
-              id="dashboardWebsiteName"
-              class="font-medium text-indigo-700 ml-1"
-              >Portfolio Studio</span
-            >
-          </div>
-        </div>
-
-        <div class="mb-8">
-          <div class="stats-container" id="statsContainer">
-            <div class="stat-card-slide">
-              <div
-                class="stat-card bg-white rounded-lg p-5 shadow-sm border border-gray-200 h-full"
-              >
-                <div class="flex items-start justify-between mb-3">
-                  <div
-                    class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center"
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">File Manager</h2>
+              <div class="flex items-center space-x-2 mt-2">
+                <div class="flex items-center space-x-1 text-sm">
+                  <button
+                    class="breadcrumb-item text-gray-500 hover:text-indigo-600"
+                    data-folder="root"
                   >
-                    <i data-lucide="eye" class="w-5 h-5 text-white"></i>
-                  </div>
-                  <span
-                    class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded flex items-center"
+                    My Files
+                  </button>
+                  <span class="text-gray-300">/</span>
+                  <button
+                    class="breadcrumb-item text-gray-500 hover:text-indigo-600"
+                    data-folder="portfolio"
                   >
-                    <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i>
-                    +12%
-                  </span>
+                    Portfolio
+                  </button>
+                  <span class="text-gray-300">/</span>
+                  <span class="text-gray-700 font-medium">Images</span>
                 </div>
-                <h3 class="text-2xl font-semibold text-gray-900 mb-0.5">
-                  4,862
-                </h3>
-                <p class="text-sm text-gray-500">Total Visitors</p>
-                <p class="text-xs text-gray-400 mt-1">
-                  on <span class="font-medium">Portfolio Studio</span>
-                </p>
               </div>
             </div>
 
-            <div class="stat-card-slide">
-              <div
-                class="stat-card bg-white rounded-lg p-5 shadow-sm border border-gray-200 h-full"
-              >
-                <div class="flex items-start justify-between mb-3">
-                  <div
-                    class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center"
-                  >
-                    <i data-lucide="folder" class="w-5 h-5 text-white"></i>
-                  </div>
-                  <span
-                    class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded flex items-center"
-                  >
-                    <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i>
-                    +8%
-                  </span>
-                </div>
-                <h3 class="text-2xl font-semibold text-gray-900 mb-0.5">324</h3>
-                <p class="text-sm text-gray-500">Files Stored</p>
-                <p class="text-xs text-gray-400 mt-1">
-                  on <span class="font-medium">Portfolio Studio</span>
-                </p>
-              </div>
-            </div>
-
-            <div class="stat-card-slide">
-              <div
-                class="stat-card bg-white rounded-lg p-5 shadow-sm border border-gray-200 h-full"
-              >
-                <div class="flex items-start justify-between mb-3">
-                  <div
-                    class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center"
-                  >
-                    <i data-lucide="mail" class="w-5 h-5 text-white"></i>
-                  </div>
-                  <span
-                    class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded flex items-center"
-                  >
-                    <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i>
-                    +24%
-                  </span>
-                </div>
-                <h3 class="text-2xl font-semibold text-gray-900 mb-0.5">89</h3>
-                <p class="text-sm text-gray-500">New Messages</p>
-                <p class="text-xs text-gray-400 mt-1">
-                  on <span class="font-medium">Portfolio Studio</span>
-                </p>
-              </div>
-            </div>
-
-            <div class="stat-card-slide">
-              <div
-                class="stat-card bg-white rounded-lg p-5 shadow-sm border border-gray-200 h-full"
-              >
-                <div class="flex items-start justify-between mb-3">
-                  <div
-                    class="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center"
-                  >
-                    <i data-lucide="zap" class="w-5 h-5 text-white"></i>
-                  </div>
-                  <span
-                    class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded flex items-center"
-                  >
-                    <i data-lucide="activity" class="w-3 h-3 mr-1"></i>
-                    Active
-                  </span>
-                </div>
-                <h3 class="text-2xl font-semibold text-gray-900 mb-0.5">12</h3>
-                <p class="text-sm text-gray-500">Automations</p>
-                <p class="text-xs text-gray-400 mt-1">
-                  on <span class="font-medium">Portfolio Studio</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="scroll-indicator flex justify-center sm:hidden"
-            id="scrollIndicator"
-          >
-            <div class="scroll-dot active" data-index="0"></div>
-            <div class="scroll-dot" data-index="1"></div>
-            <div class="scroll-dot" data-index="2"></div>
-            <div class="scroll-dot" data-index="3"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2">
-            <div
-              class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
-            >
-              <div class="px-5 py-4 border-b border-gray-100">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <h3 class="text-base font-semibold text-gray-900">
-                      Recent Activity
-                    </h3>
-                    <p class="text-sm text-gray-500 mt-0.5">
-                      Latest updates on
-                      <span class="font-medium">Portfolio Studio</span>
-                    </p>
-                  </div>
-                  <span
-                    class="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded"
-                    >Active Website</span
-                  >
-                </div>
-              </div>
-              <div class="p-5 space-y-4">
-                <div class="flex items-start space-x-3">
-                  <div
-                    class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"
-                  >
-                    <i data-lucide="upload" class="w-4 h-4 text-blue-600"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900">
-                      New file uploaded
-                    </p>
-                    <p class="text-sm text-gray-500">
-                      portfolio-hero.jpg added to Portfolio Studio
-                    </p>
-                    <p class="text-xs text-gray-400 mt-1">2 hours ago</p>
-                  </div>
-                </div>
-
-                <div class="flex items-start space-x-3">
-                  <div
-                    class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0"
-                  >
-                    <i
-                      data-lucide="check-circle"
-                      class="w-4 h-4 text-green-600"
-                    ></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900">
-                      Design updated
-                    </p>
-                    <p class="text-sm text-gray-500">
-                      Homepage layout modified on Portfolio Studio
-                    </p>
-                    <p class="text-xs text-gray-400 mt-1">1 day ago</p>
-                  </div>
-                </div>
-
-                <div class="flex items-start space-x-3">
-                  <div
-                    class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0"
-                  >
-                    <i data-lucide="mail" class="w-4 h-4 text-purple-600"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900">
-                      New message received
-                    </p>
-                    <p class="text-sm text-gray-500">
-                      Contact form submission from Sarah Johnson
-                    </p>
-                    <p class="text-xs text-gray-400 mt-1">2 days ago</p>
-                  </div>
-                </div>
-
-                <div class="flex items-start space-x-3">
-                  <div
-                    class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0"
-                  >
-                    <i data-lucide="zap" class="w-4 h-4 text-orange-600"></i>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900">
-                      SEO optimized
-                    </p>
-                    <p class="text-sm text-gray-500">
-                      Meta tags updated for Portfolio Studio
-                    </p>
-                    <p class="text-xs text-gray-400 mt-1">3 days ago</p>
-                  </div>
-                </div>
-              </div>
-              <div class="px-5 py-3 bg-gray-50 border-t border-gray-100">
-                <button
-                  class="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+            <div class="flex items-center space-x-3">
+              <div class="relative">
+                <select
+                  class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500"
                 >
-                  View all activity →
+                  <option>Sort by: Date added</option>
+                  <option>Sort by: Name</option>
+                  <option>Sort by: Size</option>
+                  <option>Sort by: Type</option>
+                </select>
+              </div>
+              <button
+                class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                title="Grid view"
+              >
+                <i data-lucide="grid" class="w-5 h-5 text-gray-600"></i>
+              </button>
+              <button
+                class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                title="List view"
+              >
+                <i data-lucide="list" class="w-5 h-5 text-gray-400"></i>
+              </button>
+                          <button
+                id="recycleBinBtn"
+                class="flex items-center space-x-2 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors"
+                title="Recycle Bin"
+              >
+                <i data-lucide="trash-2" class="w-5 h-5 text-gray-600"></i>
+                <span class="text-sm font-medium text-gray-700 hidden sm:block"
+                  >Recycle Bin</span
+                >
+              </button>
+
+              <button
+                id="uploadBtn"
+                class="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:shadow-lg transition-all text-sm font-medium"
+              >
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Upload</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Folders Section -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">Folders</h3>
+            <button
+              id="newFolderBtn"
+              class="flex items-center space-x-1 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+            >
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>New Folder</span>
+            </button>
+          </div>
+
+          <div class="folder-grid">
+            <!-- Folder items will be added here by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Files Section -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">Files</h3>
+            <div class="text-sm text-gray-500">
+              Showing <span id="currentPageStart">1</span>-
+              <span id="currentPageEnd">12</span> of
+              <span id="totalFiles">48</span> files
+            </div>
+          </div>
+
+          <div class="file-grid">
+            <!-- File items will be added here by JavaScript -->
+          </div>
+
+          <!-- Pagination -->
+          <div class="mt-8 flex items-center justify-between">
+            <div class="text-sm text-gray-500">
+              <span id="pageInfo">Page 1 of 4</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button
+                id="prevPageBtn"
+                class="pagination-btn p-2 rounded-lg border border-gray-200 bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled
+              >
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+
+              <div class="flex items-center space-x-1">
+                <button
+                  class="pagination-btn active w-8 h-8 rounded-lg text-sm font-medium"
+                >
+                  1
+                </button>
+                <button
+                  class="pagination-btn w-8 h-8 rounded-lg text-sm font-medium hover:bg-gray-100"
+                >
+                  2
+                </button>
+                <button
+                  class="pagination-btn w-8 h-8 rounded-lg text-sm font-medium hover:bg-gray-100"
+                >
+                  3
+                </button>
+                <button
+                  class="pagination-btn w-8 h-8 rounded-lg text-sm font-medium hover:bg-gray-100"
+                >
+                  4
                 </button>
               </div>
-            </div>
-          </div>
 
-          <div>
-            <div
-              class="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg p-6 text-white shadow-lg"
-            >
-              <div
-                class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center mb-4"
-              >
-                <i data-lucide="crown" class="w-6 h-6 text-white"></i>
-              </div>
-              <h4 class="text-lg font-semibold mb-2">Upgrade to Pro</h4>
-              <p class="text-sm text-indigo-100 mb-4">
-                Unlock unlimited websites, storage & advanced features
-              </p>
               <button
-                class="w-full px-4 py-2.5 bg-white text-indigo-600 font-medium rounded-lg hover:bg-indigo-50 transition-colors text-sm"
+                id="nextPageBtn"
+                class="pagination-btn p-2 rounded-lg border border-gray-200 bg-white"
               >
-                Upgrade Now
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -803,6 +710,129 @@
       </footer>
     </div>
 
+    <!-- Upload Modal -->
+    <div
+      id="uploadModal"
+      class="modal fixed inset-0 z-50 flex items-center justify-center"
+    >
+      <div
+        class="modal-overlay absolute inset-0"
+        onclick="closeModal('uploadModal')"
+      ></div>
+      <div
+        class="modal-content relative bg-white rounded-xl shadow-2xl max-w-md w-full mx-4"
+      >
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">Upload Files</h3>
+            <button
+              onclick="closeModal('uploadModal')"
+              class="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+            </button>
+          </div>
+
+          <div
+            id="uploadArea"
+            class="upload-area rounded-lg p-8 text-center cursor-pointer"
+          >
+            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="upload-cloud" class="w-6 h-6 text-indigo-600"></i>
+            </div>
+            <p class="text-gray-700 font-medium mb-1">
+              Drag & drop files here
+            </p>
+            <p class="text-sm text-gray-500 mb-4">
+              or click to browse files
+            </p>
+            <input
+              type="file"
+              id="fileInput"
+              class="hidden"
+              multiple
+              onchange="handleFileSelect(event)"
+            />
+            <button
+              onclick="document.getElementById('fileInput').click()"
+              class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+            >
+              Browse Files
+            </button>
+          </div>
+
+          <div id="uploadList" class="mt-4 space-y-3 max-h-64 overflow-y-auto">
+            <!-- Upload items will appear here -->
+          </div>
+
+          <div class="mt-6 pt-6 border-t border-gray-200 flex justify-end space-x-3">
+            <button
+              onclick="closeModal('uploadModal')"
+              class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg text-sm font-medium transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onclick="startUpload()"
+              class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+            >
+              Upload Files
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Details Sidebar -->
+    <div
+      id="detailsSidebar"
+      class="details-sidebar fixed top-0 right-0 h-full w-80 lg:w-96 bg-white shadow-2xl z-50 overflow-y-auto"
+    >
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-lg font-semibold text-gray-900">File Details</h3>
+          <button
+            onclick="closeDetailsSidebar()"
+            class="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+          </button>
+        </div>
+
+        <div id="filePreview" class="mb-6">
+          <!-- File preview will be loaded here -->
+        </div>
+
+        <div id="fileDetails" class="space-y-4">
+          <!-- File details will be loaded here -->
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-gray-200">
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              onclick="downloadFile()"
+              class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+            >
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download</span>
+            </button>
+            <button
+              onclick="shareFile()"
+              class="flex items-center justify-center space-x-2 px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
+            >
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="fixed bottom-4 right-4 z-50 space-y-3" id="toastContainer">
+      <!-- Toasts will be added here -->
+    </div>
+
     <script>
       lucide.createIcons();
 
@@ -817,84 +847,6 @@
 
       mobileMenuBtn.addEventListener("click", toggleSidebar);
       overlay.addEventListener("click", toggleSidebar);
-
-      const websiteDropdownBtn = document.getElementById("websiteDropdownBtn");
-      const websiteDropdown = document.getElementById("websiteDropdown");
-      let isDropdownOpen = false;
-
-      websiteDropdownBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        isDropdownOpen = !isDropdownOpen;
-        websiteDropdown.classList.toggle("show", isDropdownOpen);
-      });
-
-      document.addEventListener("click", (e) => {
-        if (
-          !websiteDropdown.contains(e.target) &&
-          !websiteDropdownBtn.contains(e.target)
-        ) {
-          isDropdownOpen = false;
-          websiteDropdown.classList.remove("show");
-        }
-      });
-
-      let currentWebsite = "Portfolio Studio";
-
-      document.querySelectorAll(".website-item").forEach((item) => {
-        item.addEventListener("click", (e) => {
-          const websiteName = item.getAttribute("data-website");
-
-          currentWebsite = websiteName;
-
-          document.getElementById("activeWebsiteName").textContent =
-            websiteName;
-          document.getElementById("dashboardWebsiteName").textContent =
-            websiteName;
-
-          document.querySelectorAll(".website-item").forEach((w) => {
-            w.classList.remove("active");
-            const checkIcon = w.querySelector('i[data-lucide="check-circle"]');
-            if (checkIcon) {
-              checkIcon.remove();
-            }
-          });
-
-          item.classList.add("active");
-
-          const checkIcon = document.createElement("i");
-          checkIcon.setAttribute("data-lucide", "check-circle");
-          checkIcon.classList.add(
-            "w-4",
-            "h-4",
-            "text-indigo-600",
-            "flex-shrink-0",
-          );
-          item.appendChild(checkIcon);
-
-          document
-            .querySelectorAll(".text-xs.text-gray-400.mt-1")
-            .forEach((stat) => {
-              const text = stat.innerHTML;
-              const newText = text.replace(
-                /on <span class="font-medium">.*?<\/span>/,
-                `on <span class="font-medium">${websiteName}</span>`,
-              );
-              stat.innerHTML = newText;
-            });
-
-          const activitySubtitle = document.querySelector(
-            ".text-sm.text-gray-500.mt-0\\.5",
-          );
-          if (activitySubtitle) {
-            activitySubtitle.innerHTML = `Latest updates on <span class="font-medium">${websiteName}</span>`;
-          }
-
-          lucide.createIcons();
-
-          isDropdownOpen = false;
-          websiteDropdown.classList.remove("show");
-        });
-      });
 
       document.querySelectorAll(".sidebar-link").forEach((link) => {
         link.addEventListener("click", (e) => {
@@ -918,6 +870,823 @@
         }
       }
 
+      // Modal functions
+      function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.remove("open");
+        document.body.style.overflow = "auto";
+      }
+
+      function openDetailsSidebar() {
+        const sidebar = document.getElementById("detailsSidebar");
+        sidebar.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeDetailsSidebar() {
+        const sidebar = document.getElementById("detailsSidebar");
+        sidebar.classList.remove("open");
+        document.body.style.overflow = "auto";
+      }
+
+      // File and folder data
+      const folders = [
+        {
+          id: 1,
+          name: "Portfolio Images",
+          itemCount: 24,
+          color: "from-blue-500 to-cyan-500",
+          updated: "2 hours ago",
+        },
+        {
+          id: 2,
+          name: "Website Assets",
+          itemCount: 18,
+          color: "from-purple-500 to-pink-500",
+          updated: "Yesterday",
+        },
+        {
+          id: 3,
+          name: "Client Projects",
+          itemCount: 32,
+          color: "from-emerald-500 to-teal-500",
+          updated: "3 days ago",
+        },
+        {
+          id: 4,
+          name: "Backup Files",
+          itemCount: 8,
+          color: "from-amber-500 to-yellow-500",
+          updated: "1 week ago",
+        },
+      ];
+
+      const files = [
+        {
+          id: 1,
+          name: "hero-image.jpg",
+          type: "image",
+          size: "2.4 MB",
+          date: "2024-03-15",
+          color: "bg-blue-100 text-blue-600",
+          icon: "image",
+          preview: "https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?w=400&h=300&fit=crop",
+        },
+        {
+          id: 2,
+          name: "project-presentation.pdf",
+          type: "document",
+          size: "4.8 MB",
+          date: "2024-03-14",
+          color: "bg-red-100 text-red-600",
+          icon: "file-text",
+        },
+        {
+          id: 3,
+          name: "brand-guidelines.zip",
+          type: "archive",
+          size: "12.5 MB",
+          date: "2024-03-13",
+          color: "bg-amber-100 text-amber-600",
+          icon: "archive",
+        },
+        {
+          id: 4,
+          name: "profile-photo.png",
+          type: "image",
+          size: "1.8 MB",
+          date: "2024-03-12",
+          color: "bg-blue-100 text-blue-600",
+          icon: "image",
+          preview: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w-400&h=300&fit=crop",
+        },
+        {
+          id: 5,
+          name: "company-logo.ai",
+          type: "design",
+          size: "3.2 MB",
+          date: "2024-03-11",
+          color: "bg-purple-100 text-purple-600",
+          icon: "palette",
+        },
+        {
+          id: 6,
+          name: "meeting-recording.mp4",
+          type: "video",
+          size: "48.7 MB",
+          date: "2024-03-10",
+          color: "bg-pink-100 text-pink-600",
+          icon: "film",
+        },
+        {
+          id: 7,
+          name: "financial-report.xlsx",
+          type: "spreadsheet",
+          size: "6.1 MB",
+          date: "2024-03-09",
+          color: "bg-emerald-100 text-emerald-600",
+          icon: "table",
+        },
+        {
+          id: 8,
+          name: "ui-design.fig",
+          type: "design",
+          size: "8.3 MB",
+          date: "2024-03-08",
+          color: "bg-purple-100 text-purple-600",
+          icon: "figma",
+        },
+        {
+          id: 9,
+          name: "product-catalog.docx",
+          type: "document",
+          size: "2.7 MB",
+          date: "2024-03-07",
+          color: "bg-blue-100 text-blue-600",
+          icon: "file-text",
+        },
+        {
+          id: 10,
+          name: "team-photo.jpg",
+          type: "image",
+          size: "3.5 MB",
+          date: "2024-03-06",
+          color: "bg-blue-100 text-blue-600",
+          icon: "image",
+          preview: "https://images.unsplash.com/photo-1568992687947-868a62a9f521?w=400&h=300&fit=crop",
+        },
+        {
+          id: 11,
+          name: "project-brief.pdf",
+          type: "document",
+          size: "5.2 MB",
+          date: "2024-03-05",
+          color: "bg-red-100 text-red-600",
+          icon: "file-text",
+        },
+        {
+          id: 12,
+          name: "assets-backup.zip",
+          type: "archive",
+          size: "24.8 MB",
+          date: "2024-03-04",
+          color: "bg-amber-100 text-amber-600",
+          icon: "archive",
+        },
+      ];
+
+      // Render folders
+      function renderFolders() {
+        const folderGrid = document.querySelector(".folder-grid");
+        folderGrid.innerHTML = "";
+
+        folders.forEach((folder) => {
+          const folderElement = document.createElement("div");
+          folderElement.className = "file-item bg-white rounded-lg p-4 border border-gray-200 cursor-pointer";
+          folderElement.innerHTML = `
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br ${folder.color} rounded-lg flex items-center justify-center">
+                <i data-lucide="folder" class="w-5 h-5 text-white"></i>
+              </div>
+              <button class="folder-menu-btn p-1 hover:bg-gray-100 rounded" data-folder-id="${folder.id}">
+                <i data-lucide="more-vertical" class="w-4 h-4 text-gray-500"></i>
+              </button>
+            </div>
+            <h4 class="font-medium text-gray-900 truncate mb-1">${folder.name}</h4>
+            <p class="text-sm text-gray-500">${folder.itemCount} items</p>
+            <p class="text-xs text-gray-400 mt-2">Updated ${folder.updated}</p>
+          `;
+
+          folderElement.addEventListener("click", (e) => {
+            if (!e.target.closest(".folder-menu-btn")) {
+              alert(`Opening folder: ${folder.name}`);
+              document.querySelectorAll(".breadcrumb-item").forEach(btn => {
+                btn.textContent = folder.name;
+              });
+            }
+          });
+
+          folderGrid.appendChild(folderElement);
+        });
+
+        lucide.createIcons();
+        attachFolderMenuEvents();
+      }
+
+      // Render files
+      function renderFiles(page = 1, itemsPerPage = 12) {
+        const fileGrid = document.querySelector(".file-grid");
+        fileGrid.innerHTML = "";
+
+        const startIndex = (page - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const filesToShow = files.slice(startIndex, endIndex);
+
+        filesToShow.forEach((file) => {
+          const fileElement = document.createElement("div");
+          fileElement.className = "file-item bg-white rounded-lg p-4 border border-gray-200 cursor-pointer";
+          
+          let previewHTML = "";
+          if (file.preview) {
+            previewHTML = `
+              <div class="mb-3 relative overflow-hidden rounded-lg bg-gray-100" style="padding-bottom: 56.25%;">
+                <img src="${file.preview}" alt="${file.name}" class="absolute inset-0 w-full h-full object-cover">
+              </div>
+            `;
+          } else {
+            previewHTML = `
+              <div class="mb-3 w-full h-32 rounded-lg ${file.color.split(' ')[0]} flex items-center justify-center">
+                <i data-lucide="${file.icon}" class="w-8 h-8"></i>
+              </div>
+            `;
+          }
+
+          fileElement.innerHTML = `
+            ${previewHTML}
+            <div class="flex items-start justify-between">
+              <div class="flex-1 min-w-0">
+                <h4 class="font-medium text-gray-900 truncate mb-1">${file.name}</h4>
+                <div class="flex items-center text-sm text-gray-500">
+                  <span>${file.size}</span>
+                  <span class="mx-1">•</span>
+                  <span>${file.date}</span>
+                </div>
+              </div>
+              <button class="file-menu-btn p-1 hover:bg-gray-100 rounded ml-2" data-file-id="${file.id}">
+                <i data-lucide="more-vertical" class="w-4 h-4 text-gray-500"></i>
+              </button>
+            </div>
+          `;
+
+          fileElement.addEventListener("click", (e) => {
+            if (!e.target.closest(".file-menu-btn")) {
+              showFileDetails(file);
+            }
+          });
+
+          fileGrid.appendChild(fileElement);
+        });
+
+        updatePagination(page, files.length, itemsPerPage);
+        lucide.createIcons();
+        attachFileMenuEvents();
+      }
+
+      // Show file details in sidebar
+      function showFileDetails(file) {
+        const previewDiv = document.getElementById("filePreview");
+        const detailsDiv = document.getElementById("fileDetails");
+
+        // Set preview
+        if (file.preview) {
+          previewDiv.innerHTML = `
+            <div class="rounded-lg overflow-hidden bg-gray-100">
+              <img src="${file.preview}" alt="${file.name}" class="w-full h-48 object-cover">
+            </div>
+          `;
+        } else {
+          previewDiv.innerHTML = `
+            <div class="rounded-lg ${file.color} p-8 flex items-center justify-center">
+              <i data-lucide="${file.icon}" class="w-16 h-16"></i>
+            </div>
+          `;
+        }
+
+        // Set details
+        detailsDiv.innerHTML = `
+          <div>
+            <h4 class="font-semibold text-gray-900 text-lg mb-1">${file.name}</h4>
+            <p class="text-sm text-gray-500">Uploaded on ${file.date}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-sm text-gray-500">Type</p>
+              <p class="font-medium text-gray-900 capitalize">${file.type}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Size</p>
+              <p class="font-medium text-gray-900">${file.size}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Dimensions</p>
+              <p class="font-medium text-gray-900">1920×1080</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Format</p>
+              <p class="font-medium text-gray-900">${file.name.split('.').pop().toUpperCase()}</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 mb-2">Description</p>
+            <p class="text-sm text-gray-900">This file is part of your portfolio assets. You can download or share it with team members.</p>
+          </div>
+        `;
+
+        openDetailsSidebar();
+      }
+
+      // Update pagination
+      function updatePagination(currentPage, totalItems, itemsPerPage) {
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        
+        document.getElementById("currentPageStart").textContent = ((currentPage - 1) * itemsPerPage) + 1;
+        document.getElementById("currentPageEnd").textContent = Math.min(currentPage * itemsPerPage, totalItems);
+        document.getElementById("totalFiles").textContent = totalItems;
+        document.getElementById("pageInfo").textContent = `Page ${currentPage} of ${totalPages}`;
+        
+        const prevBtn = document.getElementById("prevPageBtn");
+        const nextBtn = document.getElementById("nextPageBtn");
+        
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+
+        // Update pagination buttons
+        const paginationContainer = document.querySelector(".flex.items-center.space-x-1");
+        paginationContainer.innerHTML = "";
+        
+        for (let i = 1; i <= totalPages; i++) {
+          const btn = document.createElement("button");
+          btn.className = `pagination-btn w-8 h-8 rounded-lg text-sm font-medium ${i === currentPage ? 'active' : 'hover:bg-gray-100'}`;
+          btn.textContent = i;
+          btn.addEventListener("click", () => {
+            renderFiles(i);
+          });
+          paginationContainer.appendChild(btn);
+        }
+
+        // Attach prev/next button events
+        prevBtn.onclick = () => {
+          if (currentPage > 1) renderFiles(currentPage - 1);
+        };
+        
+        nextBtn.onclick = () => {
+          if (currentPage < totalPages) renderFiles(currentPage + 1);
+        };
+      }
+
+      // Attach folder menu events
+      function attachFolderMenuEvents() {
+        document.querySelectorAll(".folder-menu-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const folderId = btn.getAttribute("data-folder-id");
+            showFolderMenu(e.target.closest(".folder-menu-btn"), folderId);
+          });
+        });
+      }
+
+      // Attach file menu events
+      function attachFileMenuEvents() {
+        document.querySelectorAll(".file-menu-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const fileId = btn.getAttribute("data-file-id");
+            showFileMenu(e.target.closest(".file-menu-btn"), fileId);
+          });
+        });
+      }
+
+      // Show folder menu dropdown
+      function showFolderMenu(button, folderId) {
+        closeAllMenus();
+        
+        const menu = document.createElement("div");
+        menu.className = "dropdown-menu absolute bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50";
+        menu.style.width = "160px";
+        
+        const folder = folders.find(f => f.id == folderId);
+        
+        menu.innerHTML = `
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+            <span>Open</span>
+          </button>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2">
+            <i data-lucide="edit" class="w-4 h-4"></i>
+            <span>Rename</span>
+          </button>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Link</span>
+          </button>
+          <div class="border-t border-gray-100 my-1"></div>
+          <button class="w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 text-left flex items-center space-x-2" onclick="deleteFolder(${folderId})">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Move to Bin</span>
+          </button>
+        `;
+        
+        const rect = button.getBoundingClientRect();
+        menu.style.position = "fixed";
+        menu.style.left = `${rect.left - 140}px`;
+        menu.style.top = `${rect.bottom + 5}px`;
+        
+        document.body.appendChild(menu);
+        menu.classList.add("show");
+        
+        setTimeout(() => lucide.createIcons(), 10);
+        
+        const closeMenu = (e) => {
+          if (!menu.contains(e.target) && !button.contains(e.target)) {
+            menu.remove();
+            document.removeEventListener("click", closeMenu);
+          }
+        };
+        
+        setTimeout(() => document.addEventListener("click", closeMenu), 10);
+      }
+
+      // Show file menu dropdown
+      function showFileMenu(button, fileId) {
+        closeAllMenus();
+        
+        const menu = document.createElement("div");
+        menu.className = "dropdown-menu absolute bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50";
+        menu.style.width = "160px";
+        
+        const file = files.find(f => f.id == fileId);
+        
+        menu.innerHTML = `
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2" onclick="downloadFileById(${fileId})">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download</span>
+          </button>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2" onclick="renameFile(${fileId})">
+            <i data-lucide="edit" class="w-4 h-4"></i>
+            <span>Rename</span>
+          </button>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2" onclick="copyFileLink(${fileId})">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Link</span>
+          </button>
+          <button class="w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 text-left flex items-center space-x-2" onclick="moveFile(${fileId})">
+            <i data-lucide="folder" class="w-4 h-4"></i>
+            <span>Move to...</span>
+          </button>
+          <div class="border-t border-gray-100 my-1"></div>
+          <button class="w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 text-left flex items-center space-x-2" onclick="deleteFile(${fileId})">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Move to Bin</span>
+          </button>
+        `;
+        
+        const rect = button.getBoundingClientRect();
+        menu.style.position = "fixed";
+        menu.style.left = `${rect.left - 140}px`;
+        menu.style.top = `${rect.bottom + 5}px`;
+        
+        document.body.appendChild(menu);
+        menu.classList.add("show");
+        
+        setTimeout(() => lucide.createIcons(), 10);
+        
+        const closeMenu = (e) => {
+          if (!menu.contains(e.target) && !button.contains(e.target)) {
+            menu.remove();
+            document.removeEventListener("click", closeMenu);
+          }
+        };
+        
+        setTimeout(() => document.addEventListener("click", closeMenu), 10);
+      }
+
+      // Close all open menus
+      function closeAllMenus() {
+        document.querySelectorAll(".dropdown-menu").forEach(menu => menu.remove());
+      }
+
+      // File operations
+      function downloadFileById(fileId) {
+        const file = files.find(f => f.id == fileId);
+        showToast(`Downloading ${file.name}...`, "info");
+        closeAllMenus();
+      }
+
+      function renameFile(fileId) {
+        const file = files.find(f => f.id == fileId);
+        const newName = prompt("Enter new name for file:", file.name);
+        if (newName && newName.trim() !== "") {
+          file.name = newName.trim();
+          renderFiles(1);
+          showToast("File renamed successfully", "success");
+        }
+        closeAllMenus();
+      }
+
+      function copyFileLink(fileId) {
+        const file = files.find(f => f.id == fileId);
+        navigator.clipboard.writeText(`https://creatorspace.com/files/${file.id}`);
+        showToast("Link copied to clipboard", "success");
+        closeAllMenus();
+      }
+
+      function moveFile(fileId) {
+        const file = files.find(f => f.id == fileId);
+        showToast(`Select destination for ${file.name}`, "info");
+        closeAllMenus();
+      }
+
+      function deleteFile(fileId) {
+        if (confirm("Move this file to Recycle Bin?")) {
+          const index = files.findIndex(f => f.id == fileId);
+          if (index !== -1) {
+            files.splice(index, 1);
+            renderFiles(1);
+            showToast("File moved to Recycle Bin", "success");
+          }
+        }
+        closeAllMenus();
+      }
+
+      function deleteFolder(folderId) {
+        if (confirm("Move this folder to Recycle Bin?")) {
+          const index = folders.findIndex(f => f.id == folderId);
+          if (index !== -1) {
+            folders.splice(index, 1);
+            renderFolders();
+            showToast("Folder moved to Recycle Bin", "success");
+          }
+        }
+        closeAllMenus();
+      }
+
+      // Upload functionality
+      const uploadBtn = document.getElementById("uploadBtn");
+      const uploadArea = document.getElementById("uploadArea");
+      const uploadList = document.getElementById("uploadList");
+      let selectedFiles = [];
+
+      uploadBtn.addEventListener("click", () => openModal("uploadModal"));
+
+      // Drag and drop functionality
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("dragover");
+        handleFileSelect({ target: { files: e.dataTransfer.files } });
+      });
+
+      uploadArea.addEventListener("click", () => {
+        document.getElementById("fileInput").click();
+      });
+
+      function handleFileSelect(event) {
+        const files = Array.from(event.target.files);
+        selectedFiles = [...selectedFiles, ...files];
+        updateUploadList();
+      }
+
+      function updateUploadList() {
+        uploadList.innerHTML = "";
+        
+        selectedFiles.forEach((file, index) => {
+          const item = document.createElement("div");
+          item.className = "flex items-center justify-between p-3 bg-gray-50 rounded-lg";
+          item.innerHTML = `
+            <div class="flex items-center space-x-3 flex-1 min-w-0">
+              <div class="w-8 h-8 bg-indigo-100 rounded flex items-center justify-center flex-shrink-0">
+                <i data-lucide="file" class="w-4 h-4 text-indigo-600"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 truncate">${file.name}</p>
+                <p class="text-xs text-gray-500">${formatFileSize(file.size)}</p>
+              </div>
+            </div>
+            <button onclick="removeUploadFile(${index})" class="p-1 hover:bg-gray-200 rounded">
+              <i data-lucide="x" class="w-4 h-4 text-gray-500"></i>
+            </button>
+          `;
+          uploadList.appendChild(item);
+        });
+
+        lucide.createIcons();
+      }
+
+      function removeUploadFile(index) {
+        selectedFiles.splice(index, 1);
+        updateUploadList();
+      }
+
+      function formatFileSize(bytes) {
+        if (bytes === 0) return "0 Bytes";
+        const k = 1024;
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+      }
+
+      function startUpload() {
+        if (selectedFiles.length === 0) {
+          showToast("Please select files to upload", "error");
+          return;
+        }
+
+        closeModal("uploadModal");
+        
+        selectedFiles.forEach((file, index) => {
+          simulateUpload(file, index);
+        });
+
+        selectedFiles = [];
+      }
+
+      function simulateUpload(file, index) {
+        const toastId = `upload-toast-${Date.now()}-${index}`;
+        let progress = 0;
+        
+        const toast = document.createElement("div");
+        toast.id = toastId;
+        toast.className = "toast bg-white rounded-lg shadow-lg p-4 w-80";
+        toast.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-600"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-gray-900 truncate">${file.name}</p>
+              <div class="mt-1">
+                <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                  <div id="progress-${toastId}" class="progress-bar bg-gradient-to-r from-indigo-600 to-purple-600 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-xs text-gray-500" id="progress-text-${toastId}">0%</span>
+                  <span class="text-xs text-gray-500">${formatFileSize(file.size)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        document.getElementById("toastContainer").appendChild(toast);
+        
+        setTimeout(() => {
+          toast.classList.add("show");
+          lucide.createIcons();
+        }, 10);
+
+        // Simulate upload progress
+        const interval = setInterval(() => {
+          progress += Math.random() * 15;
+          if (progress > 100) progress = 100;
+          
+          document.getElementById(`progress-${toastId}`).style.width = `${progress}%`;
+          document.getElementById(`progress-text-${toastId}`).textContent = `${Math.round(progress)}%`;
+          
+          if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+              toast.classList.remove("show");
+              setTimeout(() => toast.remove(), 300);
+              
+              // Add file to the list
+              const newFile = {
+                id: files.length + 1,
+                name: file.name,
+                type: getFileType(file.name),
+                size: formatFileSize(file.size),
+                date: new Date().toISOString().split('T')[0],
+                color: getFileColor(file.name),
+                icon: getFileIcon(file.name),
+              };
+              
+              files.unshift(newFile);
+              renderFiles(1);
+              showToast(`${file.name} uploaded successfully`, "success");
+            }, 1000);
+          }
+        }, 200);
+      }
+
+      function getFileType(filename) {
+        const ext = filename.split('.').pop().toLowerCase();
+        if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) return 'image';
+        if (['pdf', 'doc', 'docx', 'txt'].includes(ext)) return 'document';
+        if (['mp4', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
+        if (['zip', 'rar', '7z'].includes(ext)) return 'archive';
+        return 'file';
+      }
+
+      function getFileColor(filename) {
+        const type = getFileType(filename);
+        switch(type) {
+          case 'image': return 'bg-blue-100 text-blue-600';
+          case 'document': return 'bg-red-100 text-red-600';
+          case 'video': return 'bg-pink-100 text-pink-600';
+          case 'archive': return 'bg-amber-100 text-amber-600';
+          default: return 'bg-gray-100 text-gray-600';
+        }
+      }
+
+      function getFileIcon(filename) {
+        const type = getFileType(filename);
+        switch(type) {
+          case 'image': return 'image';
+          case 'document': return 'file-text';
+          case 'video': return 'film';
+          case 'archive': return 'archive';
+          default: return 'file';
+        }
+      }
+
+      // Toast notification system
+      function showToast(message, type = "info") {
+        const toastId = `toast-${Date.now()}`;
+        const toast = document.createElement("div");
+        toast.id = toastId;
+        toast.className = "toast bg-white rounded-lg shadow-lg p-4 w-80";
+        
+        let icon = "info";
+        let iconColor = "text-blue-600";
+        let bgColor = "bg-blue-100";
+        
+        if (type === "success") {
+          icon = "check-circle";
+          iconColor = "text-emerald-600";
+          bgColor = "bg-emerald-100";
+        } else if (type === "error") {
+          icon = "alert-circle";
+          iconColor = "text-red-600";
+          bgColor = "bg-red-100";
+        } else if (type === "warning") {
+          icon = "alert-triangle";
+          iconColor = "text-amber-600";
+          bgColor = "bg-amber-100";
+        }
+        
+        toast.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 ${bgColor} rounded-lg flex items-center justify-center flex-shrink-0">
+              <i data-lucide="${icon}" class="w-4 h-4 ${iconColor}"></i>
+            </div>
+            <p class="text-sm font-medium text-gray-900 flex-1">${message}</p>
+          </div>
+        `;
+        
+        document.getElementById("toastContainer").appendChild(toast);
+        
+        setTimeout(() => {
+          toast.classList.add("show");
+          lucide.createIcons();
+        }, 10);
+        
+        setTimeout(() => {
+          toast.classList.remove("show");
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // Recycle Bin button
+      document.getElementById("recycleBinBtn").addEventListener("click", () => {
+        showToast("Opening Recycle Bin...", "info");
+      });
+
+      // New Folder button
+      document.getElementById("newFolderBtn").addEventListener("click", () => {
+        const folderName = prompt("Enter folder name:");
+        if (folderName && folderName.trim() !== "") {
+          const newFolder = {
+            id: folders.length + 1,
+            name: folderName.trim(),
+            itemCount: 0,
+            color: "from-gray-500 to-gray-600",
+            updated: "Just now",
+          };
+          folders.unshift(newFolder);
+          renderFolders();
+          showToast(`Folder "${folderName}" created`, "success");
+        }
+      });
+
+      // Initialize
+      window.addEventListener("DOMContentLoaded", () => {
+        renderFolders();
+        renderFiles(1);
+        
+        // Close details sidebar when clicking outside on mobile
+        document.addEventListener("click", (e) => {
+          const sidebar = document.getElementById("detailsSidebar");
+          if (sidebar.classList.contains("open") && window.innerWidth < 1024) {
+            if (!sidebar.contains(e.target) && !e.target.closest(".file-item")) {
+              closeDetailsSidebar();
+            }
+          }
+        });
+      });
+
       window.addEventListener("resize", () => {
         if (window.innerWidth >= 1024) {
           sidebar.classList.remove("open");
@@ -925,59 +1694,14 @@
         }
       });
 
-      document
-        .querySelector(".dropdown-menu button.bg-gradient-to-r")
-        ?.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          alert("Opening website builder...");
-          window.location.hash = "#website-builder";
-        });
-
-      const statsContainer = document.getElementById("statsContainer");
-      const scrollIndicator = document.getElementById("scrollIndicator");
-      const scrollDots = document.querySelectorAll(".scroll-dot");
-
-      function updateScrollIndicator() {
-        if (window.innerWidth >= 640) {
-          scrollIndicator.classList.add("hidden");
-          return;
-        }
-
-        scrollIndicator.classList.remove("hidden");
-
-        const scrollLeft = statsContainer.scrollLeft;
-        const containerWidth = statsContainer.clientWidth;
-        const slideIndex = Math.round(scrollLeft / containerWidth);
-
-        scrollDots.forEach((dot, index) => {
-          if (index === slideIndex) {
-            dot.classList.add("active");
-          } else {
-            dot.classList.remove("active");
-          }
-        });
+      // File action functions for sidebar
+      function downloadFile() {
+        showToast("Downloading file...", "info");
       }
 
-      statsContainer.addEventListener("scroll", updateScrollIndicator);
-
-      window.addEventListener("resize", updateScrollIndicator);
-
-      scrollDots.forEach((dot) => {
-        dot.addEventListener("click", () => {
-          const index = parseInt(dot.getAttribute("data-index"));
-          const containerWidth = statsContainer.clientWidth;
-          statsContainer.scrollTo({
-            left: index * containerWidth,
-            behavior: "smooth",
-          });
-        });
-      });
-
-      updateScrollIndicator();
+      function shareFile() {
+        showToast("Share options opened", "info");
+      }
     </script>
   </body>
 </html>
-
-
-based on this help me do file-manager.html,  folder(nesting) u get and a modal to upload file and if i drag file i can upload and it will bring a right toast the perecentage of the file uploading, make it responsive and each card will have a menu icon if i press it will bring a small dropdown(delete, move, copy url, etc) and if i press the image or anything it will bring a right sidebar to display the image and details and also add recycle bin icon,make it responsive and pagaintion and don't make the cards that big and no stats cards pls and no comments
